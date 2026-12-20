@@ -1,5 +1,28 @@
 # Journal des versions
 
+## 1.8.0 — 2026-12-20
+
+**Les mots changent** : la liste passe de 7722 à 7277 mots, donc les mots (et les mots
+d'empreinte) de cette version ne correspondent plus à ceux des versions précédentes. Toute la
+famille doit passer à la 1.8.0 en même temps. Les clés, messages et sauvegardes restent lisibles.
+
+- Carnet chiffré : la liste des membres n'est plus gardée en clair dans le navigateur. Elle est
+  scellée avec vos propres clés publiques, comme le secret de famille, et s'ouvre au déverrouillage.
+- Fiche papier d'urgence (onglet Sauvegarde) : mots de base, empreintes, marche à suivre. Le mot
+  de passe n'y figure jamais.
+- Mots dictables : 445 mots qui se confondent à l'oreille avec un autre sont retirés
+  (`vendor/dictable.js`, `vendor/fr_confus.json`).
+- Révocation : une identité peut se déclarer compromise par un message signé ; les membres qui
+  l'importent voient la clé marquée « révoquée » et ne peuvent plus lui écrire.
+- Fichiers : un fichier (2 Mo au plus) se joint à un message, signé et chiffré comme le texte.
+  Un message trop long pour un QR s'enregistre ou se copie.
+- Confirmation croisée : une clé retransmise par plusieurs membres est notée « confirmée par N ».
+- Partage en un seul QR : en transmettant le secret de famille à un membre, on peut y joindre son
+  identité et les clés d'autres membres.
+- Recherche inverse (Mots d'une autre date) : quand tel mot apparaît-il ? Un mot, une liste ou
+  une phrase, détail par mot, dans une fenêtre de temps ou jusqu'à N occurrences.
+- Installable et hors ligne sur téléphone (`sw.js`, `manifest.webmanifest`), là où la page est
+  servie en HTTPS. Le fichier HTML seul marche toujours sans ces deux fichiers.
 ## 1.7.0 — 2026-12-20
 
 - Partage groupé : en présentant sa clé, on peut y joindre les clés d'autres membres (toutes,

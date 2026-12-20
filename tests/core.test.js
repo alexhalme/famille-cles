@@ -9,7 +9,7 @@ FC.setWords(require(path.join(__dirname, "..", "vendor", "fr_mots.json")));
 const rejects = async (fn, msg) => { try { await fn(); } catch (e) { assert.strictEqual(e.message, msg); return; } assert.fail("aurait du lever " + msg); };
 
 (async () => {
-  assert.strictEqual(FC.wordCount(), 7776 - 54);
+  assert.strictEqual(FC.wordCount(), 7776 - 54 - 445);
   assert.ok(await FC.supported());
 
   const alice = await FC.generateIdentity("Alice");
@@ -135,6 +135,12 @@ const rejects = async (fn, msg) => { try { await fn(); } catch (e) { assert.stri
   assert.ok(!(await FC.verifyBundle({ ...lot, list: lot.list.slice(0, 1) })).ok);                    // liste tronquee
   assert.ok(!(await FC.verifyBundle({ ...lot, list: [{ ...lot.list[0], x: eve.x }, lot.list[1]] })).ok); // cle substituee
   assert.ok(!(await FC.verifyBundle({ ...lot, from: await FC.makeCard(eve, ke) })).ok);                 // expediteur substitue
+
+  // revocation : seule la cle elle-meme peut se declarer compromise
+  const rev = FC.decode(FC.encode(await FC.makeRevocation(alice, ka)));
+  assert.ok((await FC.verifyRevocation(rev)).ok);
+  assert.ok(!(await FC.verifyRevocation({ ...rev, at: rev.at + 1 })).ok);
+  assert.ok(!(await FC.verifyRevocation({ ...rev, ed: bob.ed })).ok);
 
   // defi en personne
   const chal = FC.newChallenge();

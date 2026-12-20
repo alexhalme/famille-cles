@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#5b6f3f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="famille-cles-version" content="__VERSION__">
 <meta name="famille-cles-build" content="__BUILD__">
 <title>Clés de famille</title>
@@ -114,6 +118,8 @@ th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spac
 td { padding: 0.6rem 0.5rem 0.6rem 0; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 0.85rem; }
 tr:last-child td { border-bottom: 0; }
 td.act { text-align: right; padding-right: 0; }
+td.ok { color: var(--green); font-weight: 600; } td.bad { color: var(--red); font-weight: 600; }
+.chip--bad { border-color: var(--red); color: var(--red); font-weight: 600; }
 
 .chip { display: inline-block; border: 1px solid var(--border-strong); border-radius: 2px; padding: 0.05rem 0.45rem; font-size: 0.68rem;
   letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
@@ -184,6 +190,11 @@ video { width: 100%; background: #000; display: block; aspect-ratio: 4/3; object
   #sheet .kv { margin-bottom: 12pt; } #sheet .kv dd { font-size: 11pt; } #sheet .kv dt { color: #000; }
   #sheet svg { width: 95mm; height: 95mm; display: block; border: 1px solid #000; }
   #sheet p { font-size: 10.5pt; margin: 12pt 0; max-width: 150mm; }
+  #sheet h2 { font-size: 13pt; margin: 14pt 0 6pt; }
+  #sheet table { width: 100%; border-collapse: collapse; } #sheet th, #sheet td { border: 1px solid #000; padding: 4pt 6pt; font-size: 10pt; text-align: left; color: #000; }
+  #sheet td.big { font: 600 16pt var(--mono); } #sheet td.mono { font: 9.5pt var(--mono); }
+  #sheet ol { margin: 0; padding-left: 16pt; } #sheet li { font-size: 10.5pt; margin: 4pt 0; }
+  #sheet p.box { border: 2px solid #000; padding: 8pt; font-weight: 600; max-width: none; }
   #sheet pre { font: 7.5pt/10pt var(--mono); white-space: pre-wrap; word-break: break-all; margin: 0; }
 }
 </style></head>

@@ -40,8 +40,8 @@ membre de la famille (tout membre sait le calculer) : pour cela, c'est le mot de
 paire.
 
 Chaque ligne donne deux mots, « on dit » et « on répond » : la vérification va dans les
-deux sens, et entendre le premier n'apprend rien du second. Un mot fait environ 12,9 bits,
-soit une chance sur 7 722 de deviner la réponse dans un créneau de 5 minutes : bon pour
+deux sens, et entendre le premier n'apprend rien du second. Un mot fait environ 12,8 bits,
+soit une chance sur 7 277 de deviner la réponse dans un créneau de 5 minutes : bon pour
 une vérification de vive voix, pas comme secret durable.
 
 ## Ce qui est chiffré, et avec quoi

@@ -5,8 +5,10 @@
 | `qrcode.js` | qrcode-generator (Kazuhiko Arase), repris du générateur diceware | MIT |
 | `jsqr.js` | jsQR (Cosmo Wolfe), minifié, repris du générateur diceware | Apache-2.0 |
 | `fr_long.json` | liste française de 7776 mots, reprise du générateur diceware | — |
-| `fr_exclus.json` | 54 mots grossiers ou pénibles à dire, retirés à la main | — |
-| `fr_mots.json` | la liste embarquée : `fr_long.json` moins `fr_exclus.json` (7722 mots) ; `build.py` vérifie l'égalité | — |
+| `fr_exclus.json` | 54 mots grossiers, retirés à la main | — |
+| `fr_confus.json` | 445 mots qui se confondent à l'oreille avec un autre de la liste (homophones, accents) ; calculés par `dictable.js` | — |
+| `dictable.js` | `node C:/Users/alex/git/famille-cles/vendor/dictable.js` réécrit `fr_confus.json` et `fr_mots.json` ; `--voir` montre les groupes sans rien écrire | — |
+| `fr_mots.json` | la liste embarquée : `fr_long.json` moins `fr_exclus.json` et `fr_confus.json` (7277 mots) ; `build.py` vérifie l'égalité | — |
 | `bls.js` | `@noble/curves` 2.5.1 et `@noble/hashes` 2.5.1 (Paul Miller), module bls12-381 seul | MIT |
 
 ## Reconstruire `bls.js`

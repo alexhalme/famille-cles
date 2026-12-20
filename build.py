@@ -23,12 +23,13 @@ def read(rel: str) -> str:
 
 def main() -> int:
   version = read("VERSION").strip()
-  # fr_mots.json = fr_long.json moins fr_exclus.json (mots grossiers ou penibles a dire a voix haute)
+  # fr_mots.json = fr_long.json moins fr_exclus.json (mots grossiers, retires a la main)
+  # et moins fr_confus.json (mots qui se confondent a l'oreille, calcules par vendor/dictable.js)
   source = json.loads(read("vendor/fr_long.json"))
-  excluded = set(json.loads(read("vendor/fr_exclus.json")))
+  excluded = set(json.loads(read("vendor/fr_exclus.json"))) | set(json.loads(read("vendor/fr_confus.json")))
   words = json.loads(read("vendor/fr_mots.json"))
   if words != [w for w in source if w not in excluded] or len(set(words)) != len(words):
-    print("vendor/fr_mots.json ne correspond pas a fr_long.json moins fr_exclus.json", file=sys.stderr)
+    print("vendor/fr_mots.json ne correspond pas a fr_long.json moins fr_exclus.json et fr_confus.json", file=sys.stderr)
     return 1
   stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d")
   build = stamp  # date seule : le fichier est construit AVANT son commit, un abrege de commit y serait toujours faux

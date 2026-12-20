@@ -332,6 +332,17 @@ const FC = (() => {
       return { ok: await subtle.verify({ name: "Ed25519" }, await importEdPub(r.old), unb64u(r.sig), rotInput(r.old, r.card, r.at)) };
     } catch (e) { return { ok: false }; }
   }
+  // ---------- revocation : la cle se declare elle-meme compromise ----------
+  const revInput = (ed, at) => te.encode("famille-cles/v1/rev\n" + JSON.stringify([ed, at]));
+  async function makeRevocation(identity, keys, at) {
+    at = at == null ? now() : at;
+    const sig = await subtle.sign({ name: "Ed25519" }, keys.edPriv, revInput(identity.ed, at));
+    return { v: FORMAT, t: "rev", ed: identity.ed, at, sig: b64u(sig) };
+  }
+  async function verifyRevocation(r) {
+    try { return { ok: Number.isFinite(r.at) && await subtle.verify({ name: "Ed25519" }, await importEdPub(r.ed), unb64u(r.sig), revInput(r.ed, r.at)) }; }
+    catch (e) { return { ok: false }; }
+  }
   const familyWord = (famSecretB64, slot) => slotWords(unb64u(famSecretB64), "famille", slot, 2);
   /** Mot d'UNE personne : secret de famille + sa cle publique. Tout membre peut le verifier. */
   const personWord = (famSecretB64, personEd, slot) => slotWords(unb64u(famSecretB64), "personne\n" + personEd, slot, 2);
@@ -390,7 +401,7 @@ const FC = (() => {
     buildMessage, decryptEnvelope, envelopeHints, verifyPayload, beaconVerify,
     slotOf, pairSecret, pairWord, familyWord, personWord, newFamily,
     pairDuress, familyDuress, personDuress, familyBase, familyBaseDuress,
-    newChallenge, answerChallenge, verifyResponse, makeRotation, verifyRotation,
+    newChallenge, answerChallenge, verifyResponse, makeRotation, verifyRotation, makeRevocation, verifyRevocation,
     beaconLatest, beaconCheck, beaconTime,
   };
 })();
