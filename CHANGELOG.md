@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.7.0 — 2026-12-20
+
+- Partage groupé : en présentant sa clé, on peut y joindre les clés d'autres membres (toutes,
+  aucune, certaines). La liste est signée par celui qui la transmet.
+- À la réception, chaque clé s'accepte ou se refuse une à une ; une clé reçue ainsi est notée
+  « via » celui qui l'a transmise, tant qu'elle n'a pas été vue en personne.
+
 ## 1.6.0 — 2026-12-20
 
 - Import : une zone pointillée remplace les trois boutons. On y colle (Ctrl+V) ou dépose une

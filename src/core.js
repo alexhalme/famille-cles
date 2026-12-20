@@ -155,6 +155,26 @@ const FC = (() => {
       return { ok, age, live: ok && Math.abs(age) <= LIVE_WINDOW };
     } catch (e) { return { ok: false }; }
   }
+  // ---------- lot de cles : ma carte + des cles que je transmets ----------
+  const lotInput = (ed, at, list) => te.encode("famille-cles/v1/lot\n" + JSON.stringify([ed, at, list.map((c) => [c.n, c.ts, c.ed, c.x])]));
+  /** Ma carte signee, plus d'autres cles publiques dont JE me porte garant par ma signature. */
+  async function makeBundle(identity, keys, contacts, at) {
+    const from = await makeCard(identity, keys, at);
+    const list = contacts.map((c) => ({ n: c.n, ts: c.ts, ed: c.ed, x: c.x }));
+    const sig = await subtle.sign({ name: "Ed25519" }, keys.edPriv, lotInput(from.ed, from.at, list));
+    return { v: FORMAT, t: "pubs", from, list, sig: b64u(sig) };
+  }
+  /** -> {ok, live, age}. La signature prouve QUI transmet la liste, pas que chaque cle est a qui elle dit. */
+  async function verifyBundle(b) {
+    try {
+      const c = await verifyCard(b.from);
+      if (!c.ok || !Array.isArray(b.list)) return { ok: false };
+      for (const x of b.list) if (typeof x.n !== "string" || !x.n || x.n.length > 64 || unb64u(x.ed).length !== 32 || unb64u(x.x).length !== 32) return { ok: false };
+      const ok = await subtle.verify({ name: "Ed25519" }, await importEdPub(b.from.ed), unb64u(b.sig), lotInput(b.from.ed, b.from.at, b.list));
+      return { ok, live: ok && c.live, age: c.age };
+    } catch (e) { return { ok: false }; }
+  }
+
   /** Une cle privee ne s'exporte que chiffree par mot de passe. */
   function privExport(identity) {
     if (!identity.sk || !identity.sk.enc) throw new Error("motdepasse");
@@ -366,7 +386,7 @@ const FC = (() => {
     setWords: (w) => { WORDS = w; }, wordCount: () => WORDS.length,
     b64u, unb64u, now, encode, decode, supported,
     generateIdentity, lockSk, unlockSk, openKeys, fingerprint, xHint,
-    makeCard, verifyCard, privExport,
+    makeCard, verifyCard, privExport, makeBundle, verifyBundle,
     buildMessage, decryptEnvelope, envelopeHints, verifyPayload, beaconVerify,
     slotOf, pairSecret, pairWord, familyWord, personWord, newFamily,
     pairDuress, familyDuress, personDuress, familyBase, familyBaseDuress,

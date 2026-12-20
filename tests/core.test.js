@@ -128,6 +128,14 @@ const rejects = async (fn, msg) => { try { await fn(); } catch (e) { assert.stri
   assert.ok(!base.split(" ").includes(await FC.familyBaseDuress(fam.secret)));
   assert.strictEqual(await FC.familyBaseDuress(fam.secret), await FC.familyBaseDuress(fam.secret));
 
+  // lot de cles : ma carte + des cles transmises, le tout signe par moi
+  const lot = FC.decode(FC.encode(await FC.makeBundle(alice, ka, [bob, eve])));
+  let lv = await FC.verifyBundle(lot);
+  assert.ok(lv.ok && lv.live && lot.list.length === 2 && lot.list[0].ed === bob.ed && !lot.list[0].sk);
+  assert.ok(!(await FC.verifyBundle({ ...lot, list: lot.list.slice(0, 1) })).ok);                    // liste tronquee
+  assert.ok(!(await FC.verifyBundle({ ...lot, list: [{ ...lot.list[0], x: eve.x }, lot.list[1]] })).ok); // cle substituee
+  assert.ok(!(await FC.verifyBundle({ ...lot, from: await FC.makeCard(eve, ke) })).ok);                 // expediteur substitue
+
   // defi en personne
   const chal = FC.newChallenge();
   const resp = FC.decode(FC.encode(await FC.answerChallenge(FC.decode(FC.encode(chal)), bob, kb)));

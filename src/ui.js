@@ -8,7 +8,7 @@ const T = {
     tabId: "Identité", tabFam: "Famille", tabMsg: "Messages", tabMots: "Mots", tabBak: "Sauvegarde",
     importLbl: "Importer", importZone: "coller (Ctrl+V), déposer ou cliquer : QR, image, texte", importTitle: "Importer une clé, un message, un secret", importCam: "Caméra : présentez un QR", importPaste: "Ou coller ici un texte ou une image (Ctrl+V)", pickFile: "Choisir un fichier",
     pasteTitle: "Coller une clé, un message ou un secret", pastePh: "FC1:… ou JSON", ok: "OK", cancel: "Annuler", close: "Fermer",
-    copy: "Copier", copyJson: "Copier le JSON", copied: "Copié.", add: "Ajouter", update: "Mettre à jour", remove: "Retirer", del: "Supprimer", save: "Enregistrer",
+    accept: "Accepter", refuse: "Refuser", copy: "Copier", copyJson: "Copier le JSON", copied: "Copié.", add: "Ajouter", update: "Mettre à jour", remove: "Retirer", del: "Supprimer", save: "Enregistrer",
     noSupport: "Ce navigateur ne sait pas faire Ed25519 / X25519 (WebCrypto). Il faut un navigateur de 2025 ou plus récent.",
     noStore: "Le stockage local est refusé : rien ne sera conservé à la fermeture. Exportez en JSON avant de quitter.",
     badFormat: "Texte non reconnu : ni clé, ni message, ni sauvegarde.", badVersion: "Format d'une version plus récente : mettez cette page à jour.",
@@ -25,7 +25,7 @@ const T = {
     unlock: "Déverrouiller", unlockTitle: "Mot de passe de « {n} »", badPw: "Mot de passe incorrect.", incoherent: "La clé privée ne correspond pas à la clé publique.",
     delIdTitle: "Supprimer l'identité « {n} » ?", delIdBody: "La clé privée disparaît de ce navigateur. Sans export, les messages chiffrés pour elle deviennent illisibles.",
     contacts: "Membres", noContacts: "Personne encore. Scannez le QR d'un membre de la famille.", added: "Ajouté le", seen: "Vérification",
-    seenLive: "en direct", seenLater: "différée", ownCard: "C'est votre propre carte.", badCard: "Carte invalide : la signature ne correspond pas.",
+    seenLive: "en direct", seenLater: "différée", via: "via {n}", fwdLbl: "Joindre aussi les clés de", all: "Toutes", noneBtn: "Aucune", lotTitle: "Clés transmises par {n}", lotHint: "{n} signe cette liste, mais seule sa propre clé peut être vérifiée en personne. Cochez les clés que vous acceptez ; les autres sont refusées.", lotSender: "expéditeur", lotKnown: "déjà connue", lotNew: "nouvelle", lotClash: "même nom, AUTRE clé", lotAdd: "Accepter la sélection", lotRefuse: "Tout refuser", lotBad: "Lot de clés invalide : la signature ne correspond pas.", lotDone: "{c} clé(s) acceptée(s).", ownCard: "C'est votre propre carte.", badCard: "Carte invalide : la signature ne correspond pas.",
     cardTitle: "Clé publique reçue", cardLive: "Présentée en direct, il y a {s} s.", cardStale: "Carte différée, signée le {d}. Confirmez l'empreinte de vive voix avant de vous y fier.",
     cardKnown: "Ce membre est déjà connu, avec la même clé.", cardClash: "Un membre nommé « {n} » existe déjà avec une AUTRE clé.", contactSaved: "Membre enregistré.",
     delContactTitle: "Retirer « {n} » ?", delContactBody: "Sa clé publique est oubliée ; ses signatures ne seront plus reconnues.",
@@ -63,7 +63,7 @@ const T = {
     tabId: "Identity", tabFam: "Family", tabMsg: "Messages", tabMots: "Words", tabBak: "Backup",
     importLbl: "Import", importZone: "paste (Ctrl+V), drop or click: QR, image, text", importTitle: "Import a key, a message, a secret", importCam: "Camera: show a QR", importPaste: "Or paste a text or an image here (Ctrl+V)", pickFile: "Choose a file",
     pasteTitle: "Paste a key, a message or a secret", pastePh: "FC1:… or JSON", ok: "OK", cancel: "Cancel", close: "Close",
-    copy: "Copy", copyJson: "Copy JSON", copied: "Copied.", add: "Add", update: "Update", remove: "Remove", del: "Delete", save: "Save",
+    accept: "Accept", refuse: "Refuse", copy: "Copy", copyJson: "Copy JSON", copied: "Copied.", add: "Add", update: "Update", remove: "Remove", del: "Delete", save: "Save",
     noSupport: "This browser cannot do Ed25519 / X25519 (WebCrypto). A browser from 2025 or later is required.",
     noStore: "Local storage is refused: nothing will be kept once the page closes. Export to JSON before leaving.",
     badFormat: "Unrecognised text: not a key, a message or a backup.", badVersion: "Format from a newer version: update this page.",
@@ -80,7 +80,7 @@ const T = {
     unlock: "Unlock", unlockTitle: "Password for “{n}”", badPw: "Wrong password.", incoherent: "The private key does not match the public key.",
     delIdTitle: "Delete the identity “{n}”?", delIdBody: "The private key leaves this browser. Without an export, messages encrypted for it become unreadable.",
     contacts: "Members", noContacts: "Nobody yet. Scan a family member's QR.", added: "Added", seen: "Verification",
-    seenLive: "live", seenLater: "deferred", ownCard: "This is your own card.", badCard: "Invalid card: the signature does not match.",
+    seenLive: "live", seenLater: "deferred", via: "via {n}", fwdLbl: "Also attach the keys of", all: "All", noneBtn: "None", lotTitle: "Keys passed on by {n}", lotHint: "{n} signs this list, but only their own key can be verified in person. Tick the keys you accept; the others are refused.", lotSender: "sender", lotKnown: "already known", lotNew: "new", lotClash: "same name, ANOTHER key", lotAdd: "Accept the selection", lotRefuse: "Refuse all", lotBad: "Invalid key bundle: the signature does not match.", lotDone: "{c} key(s) accepted.", ownCard: "This is your own card.", badCard: "Invalid card: the signature does not match.",
     cardTitle: "Public key received", cardLive: "Shown live, {s} s ago.", cardStale: "Deferred card, signed on {d}. Confirm the fingerprint out loud before relying on it.",
     cardKnown: "This member is already known, with the same key.", cardClash: "A member named “{n}” already exists with ANOTHER key.", contactSaved: "Member saved.",
     delContactTitle: "Remove “{n}”?", delContactBody: "Their public key is forgotten; their signatures will no longer be recognised.",
@@ -417,6 +417,7 @@ async function incoming(text) {
   catch (e) { toast(t(e.message === "version" ? "badVersion" : "badFormat"), "bad"); return; }
   try {
     if (o.t === "pub") await inPub(o);
+    else if (o.t === "pubs") await inPubs(o);
     else if (o.t === "priv") await inPriv(o);
     else if (o.t === "msg") await inMsg(o);
     else if (o.t === "bak") await inBak(o);
@@ -443,11 +444,52 @@ async function inPub(c) {
   html += v.live ? st("good", t("cardLive", { s: Math.max(0, v.age) })) : st("warn", t("cardStale", { d: fmt(c.at) }));
   if (known) html += st("good", t("cardKnown"));
   if (clash) html += st("bad", t("cardClash", { n: c.n }));
-  const ok = await openModal({ title: t("cardTitle"), html, buttons: [{ label: t("cancel") }, { label: known ? t("update") : t("add"), kind: "solid", act: () => true }] }).done;
+  const ok = await openModal({ title: t("cardTitle"), html, buttons: [{ label: t("refuse") }, { label: known ? t("update") : t("accept"), kind: "solid", act: () => true }] }).done;
   if (!ok) return;
   const entry = { n: c.n, ts: c.ts, ed: c.ed, x: c.x, added: known ? known.added : FC.now(), live: v.live || !!(known && known.live), at: c.at };
+  if (known && v.live) delete known.via; // vue en personne : elle n'est plus « via » quelqu'un
   if (known) Object.assign(known, entry); else S.d.contacts.push(entry);
   save(); S.tab = "fam"; toast(t("contactSaved"));
+}
+/**
+ * Lot de cles : celle de l'expediteur, plus celles qu'il transmet. Chaque cle s'accepte ou se
+ * refuse une a une. Les cles transmises ne sont PAS verifiees en personne : elles sont notees « via ».
+ */
+async function inPubs(o) {
+  const v = await FC.verifyBundle(o);
+  if (!v.ok) { toast(t("lotBad"), "bad"); return; }
+  const mine = (ed) => S.d.ids.some((i) => i.ed === ed), sender = o.from, seen = new Set();
+  const all = [sender].concat(o.list).filter((c) => !mine(c.ed) && !seen.has(c.ed) && seen.add(c.ed));
+  if (!all.length) { toast(t("ownCard"), "warn"); return; }
+  let rows = "";
+  for (const c of all) {
+    const known = contactBy(c.ed), clash = !known && S.d.contacts.some((x) => x.n === c.n), isSender = c.ed === sender.ed;
+    const tag = known ? t("lotKnown") : clash ? t("lotClash") : t("lotNew");
+    rows += '<tr><td><label class="check"><input type="checkbox" data-take="' + esc(c.ed) + '"' + (known || clash ? "" : " checked") + (known && !isSender ? " disabled" : "") + "><b>" + esc(c.n) + "</b></label>" +
+      '<div class="mono">' + esc((await fpOf(c)).hex) + (isSender ? " · " + esc(t("lotSender")) : "") + '</div></td><td class="act"><span class="chip">' + esc(tag) + "</span></td></tr>";
+  }
+  const html = (v.live ? st("good", t("cardLive", { s: Math.max(0, v.age) })) : st("warn", t("cardStale", { d: fmt(sender.at) }))) +
+    '<p class="hint">' + esc(t("lotHint", { n: sender.n })) + "</p><table><tbody>" + rows + '</tbody></table><div class="row" style="margin-top:12px"><button class="btn btn--sm" id="takeAll">' +
+    esc(t("all")) + '</button><button class="btn btn--sm" id="takeNone">' + esc(t("noneBtn")) + "</button></div>";
+  const picked = await openModal({
+    title: t("lotTitle", { n: sender.n }), html,
+    buttons: [{ label: t("lotRefuse") }, { label: t("lotAdd"), kind: "solid", act: (root) => Array.from(root.querySelectorAll("[data-take]")).filter((x) => x.checked && !x.disabled).map((x) => x.dataset.take) }],
+    onOpen: (root) => {
+      const setAll = (val) => root.querySelectorAll("[data-take]").forEach((x) => { if (!x.disabled) x.checked = val; });
+      $("#takeAll", root).addEventListener("click", () => setAll(true)); $("#takeNone", root).addEventListener("click", () => setAll(false));
+    },
+  }).done;
+  if (!picked || !picked.length) return;
+  let n = 0;
+  for (const c of all) {
+    if (!picked.includes(c.ed)) continue;
+    const known = contactBy(c.ed), isSender = c.ed === sender.ed;
+    const entry = { n: c.n, ts: c.ts, ed: c.ed, x: c.x, added: known ? known.added : FC.now(), live: isSender ? v.live || !!(known && known.live) : !!(known && known.live), at: isSender ? sender.at : FC.now() };
+    if (!isSender && !known) entry.via = sender.n;
+    if (known) Object.assign(known, entry); else S.d.contacts.push(entry);
+    n++;
+  }
+  save(); S.tab = "fam"; toast(t("lotDone", { c: n }));
 }
 async function inPriv(p) {
   if (S.d.ids.some((i) => i.ed === p.ed)) { toast(t("privExists"), "warn"); return; }
@@ -584,7 +626,7 @@ async function viewId() {
 async function viewFam() {
   let rows = "";
   for (const c of S.d.contacts) rows += "<tr><td><b>" + esc(c.n) + '</b><div class="mono">' + esc((await fpOf(c)).hex) + "</div>" + (c.email ? '<div class="mono">' + esc(c.email) + "</div>" : "") + "</td><td>" +
-    '<span class="chip">' + esc(t(c.live ? "seenLive" : "seenLater")) + '</span></td><td class="act"><div class="row row--end"><button class="btn btn--sm" data-act="setEmail" data-ed="' + esc(c.ed) + '">' + esc(t("email")) + '</button><button class="btn btn--sm btn--danger" data-act="delContact" data-ed="' + esc(c.ed) + '">' + esc(t("remove")) + "</button></div></td></tr>";
+    '<span class="chip">' + esc(c.live ? t("seenLive") : c.via ? t("via", { n: c.via }) : t("seenLater")) + '</span></td><td class="act"><div class="row row--end"><button class="btn btn--sm" data-act="setEmail" data-ed="' + esc(c.ed) + '">' + esc(t("email")) + '</button><button class="btn btn--sm btn--danger" data-act="delContact" data-ed="' + esc(c.ed) + '">' + esc(t("remove")) + "</button></div></td></tr>";
   const chalBtn = '<div class="row" style="margin-top:14px"><button class="btn" data-act="chalStart">' + esc(t("chal")) + "</button></div>";
   let h = panel(t("contacts"), (rows ? "<table><thead><tr><th>" + esc(t("name")) + "</th><th>" + esc(t("seen")) + "</th><th></th></tr></thead><tbody>" + rows + "</tbody></table>"
     : '<p class="empty">' + esc(t("noContacts")) + "</p>") + chalBtn, S.d.contacts.length);
@@ -824,22 +866,33 @@ const ACT = {
     const kn = await getKeys(me); if (!kn) return;
     openModal({ title: t("rotTitle"), html: shareHTML(FC.encode(await FC.makeRotation(old, ko, me, kn))) });
   },
+  /** Ma cle en direct ; on peut y joindre les cles d'autres membres (toutes, aucune, certaines). */
   async live() {
     const me = activeId(), keys = await getKeys(me); if (!keys) return;
     let timer, left = 0;
     const pr = { title: t("prPub") + " — " + me.n, note: t("prPubNote"), lines: await identityLines(me) };
+    const fwd = S.d.contacts.length ? '<div class="field" style="margin-top:12px"><span class="lbl">' + esc(t("fwdLbl")) + '</span><div class="row" style="gap:6px 16px">' +
+      S.d.contacts.map((c) => '<label class="check"><input type="checkbox" data-fwd="' + esc(c.ed) + '">' + esc(c.n) + "</label>").join("") +
+      '</div><div class="row"><button class="btn btn--sm" id="fwdAll">' + esc(t("all")) + '</button><button class="btn btn--sm" id="fwdNone">' + esc(t("noneBtn")) + "</button></div></div>" : "";
     openModal({
-      title: t("liveTitle"), html: '<p class="hint">' + esc(t("liveHint")) + '</p><div id="liveBox"></div><p class="mono">' + esc(t("liveNext")) + ' <b id="liveLeft"></b> s</p>',
+      title: t("liveTitle"), html: '<p class="hint">' + esc(t("liveHint")) + '</p><div id="liveBox"></div><p class="mono">' + esc(t("liveNext")) + ' <b id="liveLeft"></b> s</p>' + fwd,
       onClose: () => clearInterval(timer),
       onOpen: (root) => {
+        const boxes = () => Array.from(root.querySelectorAll("[data-fwd]"));
         const step = async () => {
           if (left <= 0) {
             left = 30;
-            $("#liveBox", root).innerHTML = shareHTML(FC.encode(await FC.makeCard(me, keys)), pr);
+            const picked = boxes().filter((x) => x.checked).map((x) => contactBy(x.dataset.fwd)).filter(Boolean);
+            const obj = picked.length ? await FC.makeBundle(me, keys, picked) : await FC.makeCard(me, keys);
+            $("#liveBox", root).innerHTML = shareHTML(FC.encode(obj), pr);
             hydrate(root);
           }
           $("#liveLeft", root).textContent = left; left--;
         };
+        const redo = () => { left = 0; step(); };
+        boxes().forEach((x) => x.addEventListener("change", redo));
+        const setAll = (v) => { boxes().forEach((x) => { x.checked = v; }); redo(); };
+        if ($("#fwdAll", root)) { $("#fwdAll", root).addEventListener("click", () => setAll(true)); $("#fwdNone", root).addEventListener("click", () => setAll(false)); }
         step(); timer = setInterval(step, 1000);
       },
     });
