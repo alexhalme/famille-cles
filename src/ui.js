@@ -1,0 +1,919 @@
+/* famille-cles — interface. Aucun alert/confirm/prompt : tout passe par des modales. */
+"use strict";
+
+// ---------- textes ----------
+const T = {
+  fr: {
+    eyebrow: "Signer · chiffrer · se reconnaître", title: "Clés de famille", who: "Identité active", none: "aucune",
+    tabId: "Identité", tabFam: "Famille", tabMsg: "Messages", tabMots: "Mots", tabBak: "Sauvegarde",
+    importLbl: "Importer", scan: "Scanner un QR", image: "Image d'un QR", paste: "Coller un texte",
+    pasteTitle: "Coller une clé, un message ou un secret", pastePh: "FC1:… ou JSON", ok: "OK", cancel: "Annuler", close: "Fermer",
+    copy: "Copier", copyJson: "Copier le JSON", copied: "Copié.", add: "Ajouter", update: "Mettre à jour", remove: "Retirer", del: "Supprimer", save: "Enregistrer",
+    noSupport: "Ce navigateur ne sait pas faire Ed25519 / X25519 (WebCrypto). Il faut un navigateur de 2025 ou plus récent.",
+    noStore: "Le stockage local est refusé : rien ne sera conservé à la fermeture. Exportez en JSON avant de quitter.",
+    badFormat: "Texte non reconnu : ni clé, ni message, ni sauvegarde.", badVersion: "Format d'une version plus récente : mettez cette page à jour.",
+    tooLong: "Trop long pour un QR : transmettre le texte.",
+    myIds: "Mes identités", active: "active", use: "Utiliser", newId: "Créer une identité", name: "Nom", namePh: "Prénom ou surnom",
+    pw: "Mot de passe (8 caractères au moins)", pw2: "Répéter le mot de passe", pwHint: "Obligatoire : la clé privée n'est jamais conservée ni exportée en clair. Un mot de passe oublié ne se récupère pas.", needPw: "Mot de passe obligatoire, 8 caractères au moins.", pwForce: "« {n} » : choisissez un mot de passe",
+    create: "Créer la paire de clés", needName: "Il faut un nom.", pwMismatch: "Les deux mots de passe diffèrent.", created: "Identité créée.",
+    fp: "Empreinte", fpWords: "En mots", createdOn: "Créée le", protection: "Clé privée", protYes: "protégée par mot de passe", protNo: "en clair, sans mot de passe",
+    showQr: "Présenter mon QR", exportPriv: "Exporter la clé privée", changePw: "Mot de passe…",
+    liveTitle: "Ma clé publique — en direct", liveHint: "Le QR est re-signé toutes les 30 secondes. Scanné en personne, il prouve que la clé privée est entre mes mains maintenant. Le texte copié, lui, sera reçu comme « différé ».",
+    liveNext: "Nouveau QR dans", privTitle: "Clé privée", privWarnPlain: "Ce QR contient la clé privée EN CLAIR. Quiconque le photographie devient vous.",
+    privWarnEnc: "Clé privée chiffrée par votre mot de passe. Sa solidité est celle du mot de passe.",
+    pwTitle: "Nouveau mot de passe de la clé privée", pwDone: "Protection mise à jour.",
+    unlock: "Déverrouiller", unlockTitle: "Mot de passe de « {n} »", badPw: "Mot de passe incorrect.", incoherent: "La clé privée ne correspond pas à la clé publique.",
+    delIdTitle: "Supprimer l'identité « {n} » ?", delIdBody: "La clé privée disparaît de ce navigateur. Sans export, les messages chiffrés pour elle deviennent illisibles.",
+    contacts: "Membres", noContacts: "Personne encore. Scannez le QR d'un membre de la famille.", added: "Ajouté le", seen: "Vérification",
+    seenLive: "en direct", seenLater: "différée", ownCard: "C'est votre propre carte.", badCard: "Carte invalide : la signature ne correspond pas.",
+    cardTitle: "Clé publique reçue", cardLive: "Présentée en direct, il y a {s} s.", cardStale: "Carte différée, signée le {d}. Confirmez l'empreinte de vive voix avant de vous y fier.",
+    cardKnown: "Ce membre est déjà connu, avec la même clé.", cardClash: "Un membre nommé « {n} » existe déjà avec une AUTRE clé.", contactSaved: "Membre enregistré.",
+    delContactTitle: "Retirer « {n} » ?", delContactBody: "Sa clé publique est oubliée ; ses signatures ne seront plus reconnues.",
+    privInTitle: "Clé privée reçue", privIn: "Importer cette identité dans ce navigateur ?", privExists: "Cette identité est déjà ici.", privSaved: "Identité importée.",
+    fams: "Secrets de famille", noFams: "Aucun secret de famille. Créez-le une fois, puis transmettez-le à chaque membre. Il est conservé chiffré avec votre propre clé publique.", famName: "Nom de la famille", famPh: "Maison",
+    famCreate: "Générer un secret", famSend: "Transmettre ou imprimer", famSaved: "Secret de famille enregistré.",
+    famSendTitle: "Transmettre « {n} »", famSendTo: "À qui ?", famSendHint: "Signé, et chiffré avec la clé publique de ce membre seulement. Il peut voyager par n'importe quel canal, ou sur papier.",
+    famInTitle: "Secret de famille reçu", famIn: "Enregistrer le secret « {n} » ?", famInFrom: "Transmis par {n}.", famKnown: "Ce secret est déjà enregistré.",
+    delFamTitle: "Retirer le secret « {n} » ?", delFamBody: "Les mots de cette famille ne pourront plus être calculés ici.",
+    needId: "Créez ou importez d'abord une identité.", needContact: "Ajoutez d'abord un membre.",
+    write: "Écrire", msgPh: "Votre message", to: "Destinataires", self: "moi-même", selfCopy: "Copie pour moi ({n})", noRcp: "Aucun membre : ajoutez-en dans l'onglet Famille.", optSign: "Signer", optEnc: "Chiffrer", optTs: "Horodater", optBc: "Balise drand",
+    bcHint: "La balise joint la dernière ronde signée du réseau drand : elle prouve que le message n'a pas été écrit AVANT cet instant. La produire demande une connexion ; la vérifier, non.",
+    produce: "Produire", needOne: "Cochez au moins « Signer » ou « Chiffrer ».", needBody: "Le message est vide.", needTo: "Cochez au moins un destinataire.", bcFail: "Balise injoignable ou invalide : message non produit.",
+    out: "À transmettre", read: "Lire", readEmpty: "Scannez, importez ou collez un message : il s'affichera ici.", clear: "Effacer",
+    notForMe: "Ce message n'est chiffré pour aucune de vos identités.", decFail: "Déchiffrement impossible.",
+    stEnc: "Chiffré pour {c} destinataire(s) ; lu avec la clé de {n}.", stClear: "Non chiffré : lisible par quiconque l'intercepte.",
+    stSigOk: "Signature valide : {n}.", stSigMe: "Signature valide : vous-même ({n}).", stSigUnknown: "Signature valide, mais signataire INCONNU ({f}).",
+    stSigBad: "SIGNATURE INVALIDE : contenu modifié ou signataire usurpé.", stUnsigned: "Non signé : rien ne prouve qui l'a écrit.",
+    stMis: "Signé pour un AUTRE destinataire : message réacheminé.", stTs: "Horodaté par l'auteur : {d}.", stNoTs: "Sans horodatage.",
+    stBc: "Balise drand, ronde {r} ({d}).", bcVerify: "Vérifier la balise", bcOk: "Balise confirmée auprès de drand : écrit au plus tôt le {d}.", bcOkLocal: "Balise confirmée, signature drand vérifiée ici : écrit au plus tôt le {d}.", bcBad: "BALISE FAUSSE : la signature ne correspond pas à la ronde.", bcOff: "Balise d'un ancien format : vérification impossible hors ligne.",
+    slot: "Créneau UTC", changesIn: "Change dans", prev: "précédent", famWord: "Mots de la famille", personWords: "Mots de chaque personne", pairWords: "Mots de chaque paire",
+    me: "moi", pairLocked: "Les mots de paire se calculent avec votre clé privée.", wordsLocked: "Les secrets de famille et les mots de paire se lisent avec votre clé privée.", lock: "Verrouiller", lockedNow: "Clés verrouillées.", lockedIdle: "Clés verrouillées après 5 minutes sans activité.", say: "on dit", reply: "on répond", fixed: "ne change pas", baseWord: "Mots de base", baseHint: "Tirés du secret de famille seul : ils ne changent jamais, pour être sus par cœur quand on n'a pas l'appareil. Leur mot de contrainte non plus. Un mot fixe s'use : entendu une fois par un tiers, il ne prouve plus rien. Préférer les mots tournants dès qu'on a l'appareil.", duress: "contrainte", duressHint: "Le mot de contrainte se dit À LA PLACE de son mot, que l'on demande ou que l'on réponde : il signifie « on me force ». Celui qui l'entend fait comme si de rien n'était, et agit.", chal: "Défier en personne", chalTitle: "Défi en personne", chalHint: "Faites scanner ce QR par la personne. Son appareil affiche une réponse signée : scannez-la. Le défi vaut 3 minutes.", chalScan: "Scanner la réponse", respTitle: "Réponse au défi", respHint: "Montrez ce QR à la personne qui vous défie.", chalOk: "Identité prouvée : {n} détient sa clé privée, à l'instant.", chalUnknown: "Réponse valide, mais d'une clé INCONNUE.", chalBad: "Réponse invalide, ou réponse à un autre défi.", chalLate: "Réponse valide mais tardive : recommencez le défi.", rot: "Annoncer un remplacement de clé", rotTitle: "Remplacement de clé", rotOld: "Ancienne identité, celle que les membres connaissent", rotHint: "L'ancienne clé signe la nouvelle ({n}). Envoyez le résultat aux membres : leur page remplacera votre clé sans nouveau scan.", rotInTitle: "Remplacement de clé reçu", rotIn: "{old} remplace sa clé ; l'annonce est signée par son ancienne clé.", rotUnknown: "Remplacement signé par une clé que vous ne connaissez pas.", rotBad: "Remplacement invalide.", rotDone: "Clé remplacée.", oldFp: "Ancienne empreinte", newFp: "Nouvelle empreinte", email: "Courriel", emailTitle: "Courriel de {n}", emailPh: "nom@exemple.ca", emailBad: "Adresse de courriel invalide.", mail: "Ouvrir dans mon courriel", noEmail: "Aucun destinataire coché n'a de courriel (onglet Famille).", mailSubject: "Message — Clés de famille", mailLong: "Message long : certains logiciels de courriel le tronquent ; collez le texte au besoin.", print: "Imprimer", prPub: "Clé publique", prPriv: "Clé privée chiffrée", prFam: "Secret de famille « {n} »", prFor: "Pour", prFrom: "De", prDate: "Imprimé le", prPubNote: "Clé publique : aucun secret sur cette feuille. Scannée depuis le papier, elle arrive « différée » ; comparez l'empreinte de vive voix.", prPrivNote: "Clé privée chiffrée par mot de passe. Sans le mot de passe, cette feuille ne sert à rien ; avec lui, elle est l'identité entière. À ranger en lieu sûr, loin du mot de passe.", prFamNote: "Chiffré avec la clé publique de {to} et signé par {from}. Illisible sans la clé privée de {to}.", noFamWords: "Sans secret de famille, pas de mot de famille ni de mot par personne (onglet Famille).",
+    wordsHint: "Un mot dure 5 minutes, à l'heure UTC. Chaque ligne donne deux mots : celui qui demande dit le premier, l'autre répond le second, et chacun vérifie l'autre. Les mots de famille et de personne sont connus de tous ceux qui ont le secret de famille ; ceux d'une paire, de deux personnes seulement : ce sont eux qui prouvent une personne. L'horloge de l'appareil doit être juste.",
+    with: "avec", bak: "Sauvegarde JSON", bakHint: "Rien de sensible n'y est en clair : les identités sont chiffrées par leur mot de passe ; les membres et les secrets de famille, avec vos propres clés publiques. Pour restaurer, il faut donc le mot de passe d'une identité.", bakLocked: "Identités importées ; le reste de la sauvegarde attend le mot de passe.",
+    bakExport: "Exporter en JSON", bakImport: "Importer un JSON", bakDone: "Sauvegarde fusionnée : {i} identité(s), {c} membre(s), {f} secret(s) ajoutés.",
+    wipe: "Tout effacer", wipeTitle: "Effacer toutes les données ?", wipeBody: "Identités, membres et secrets disparaissent de ce navigateur. Sans export, c'est définitif.", wiped: "Tout est effacé.",
+    about: "À propos", abVersion: "Version", abFormat: "Format d'échange", abStore: "Stockage", abStoreV: "localStorage de ce navigateur, pour cette adresse seulement", abAlgo: "Algorithmes",
+    abAlgoV: "Ed25519 (signature) · X25519 + HKDF-SHA256 + AES-256-GCM (chiffrement) · PBKDF2-SHA256 600 000 tours (mot de passe) · HMAC-SHA256 (mots) · BLS12-381 (balise drand)", abWords: "Liste de mots",
+    abWordsV: "{n} mots français, sans les mots grossiers (≈ 12,9 bits par mot)", abNet: "Réseau", abNetV: "aucun appel, sauf pour obtenir la balise drand quand elle est cochée",
+    noCam: "Caméra indisponible ici. Utilisez « Image d'un QR » ou « Coller un texte ».", scanTitle: "Scanner un QR", noQrInImage: "Aucun QR lisible dans cette image.",
+    lang: "English",
+  },
+  en: {
+    eyebrow: "Sign · encrypt · recognise each other", title: "Family keys", who: "Active identity", none: "none",
+    tabId: "Identity", tabFam: "Family", tabMsg: "Messages", tabMots: "Words", tabBak: "Backup",
+    importLbl: "Import", scan: "Scan a QR", image: "QR image", paste: "Paste text",
+    pasteTitle: "Paste a key, a message or a secret", pastePh: "FC1:… or JSON", ok: "OK", cancel: "Cancel", close: "Close",
+    copy: "Copy", copyJson: "Copy JSON", copied: "Copied.", add: "Add", update: "Update", remove: "Remove", del: "Delete", save: "Save",
+    noSupport: "This browser cannot do Ed25519 / X25519 (WebCrypto). A browser from 2025 or later is required.",
+    noStore: "Local storage is refused: nothing will be kept once the page closes. Export to JSON before leaving.",
+    badFormat: "Unrecognised text: not a key, a message or a backup.", badVersion: "Format from a newer version: update this page.",
+    tooLong: "Too long for a QR: send the text.",
+    myIds: "My identities", active: "active", use: "Use", newId: "Create an identity", name: "Name", namePh: "First name or nickname",
+    pw: "Password (8 characters at least)", pw2: "Repeat the password", pwHint: "Required: the private key is never stored or exported unencrypted. A forgotten password cannot be recovered.", needPw: "A password is required, 8 characters at least.", pwForce: "“{n}”: choose a password",
+    create: "Create the key pair", needName: "A name is required.", pwMismatch: "The two passwords differ.", created: "Identity created.",
+    fp: "Fingerprint", fpWords: "In words", createdOn: "Created", protection: "Private key", protYes: "password protected", protNo: "unencrypted, no password",
+    showQr: "Show my QR", exportPriv: "Export the private key", changePw: "Password…",
+    liveTitle: "My public key — live", liveHint: "The QR is re-signed every 30 seconds. Scanned in person, it proves the private key is in my hands right now. The copied text will be received as “deferred”.",
+    liveNext: "New QR in", privTitle: "Private key", privWarnPlain: "This QR holds the UNENCRYPTED private key. Anyone who photographs it becomes you.",
+    privWarnEnc: "Private key encrypted with your password. It is as strong as the password.",
+    pwTitle: "New private key password", pwDone: "Protection updated.",
+    unlock: "Unlock", unlockTitle: "Password for “{n}”", badPw: "Wrong password.", incoherent: "The private key does not match the public key.",
+    delIdTitle: "Delete the identity “{n}”?", delIdBody: "The private key leaves this browser. Without an export, messages encrypted for it become unreadable.",
+    contacts: "Members", noContacts: "Nobody yet. Scan a family member's QR.", added: "Added", seen: "Verification",
+    seenLive: "live", seenLater: "deferred", ownCard: "This is your own card.", badCard: "Invalid card: the signature does not match.",
+    cardTitle: "Public key received", cardLive: "Shown live, {s} s ago.", cardStale: "Deferred card, signed on {d}. Confirm the fingerprint out loud before relying on it.",
+    cardKnown: "This member is already known, with the same key.", cardClash: "A member named “{n}” already exists with ANOTHER key.", contactSaved: "Member saved.",
+    delContactTitle: "Remove “{n}”?", delContactBody: "Their public key is forgotten; their signatures will no longer be recognised.",
+    privInTitle: "Private key received", privIn: "Import this identity into this browser?", privExists: "This identity is already here.", privSaved: "Identity imported.",
+    fams: "Family secrets", noFams: "No family secret. Create it once, then pass it to each member. It is stored encrypted with your own public key.", famName: "Family name", famPh: "Home",
+    famCreate: "Generate a secret", famSend: "Send or print", famSaved: "Family secret saved.",
+    famSendTitle: "Send “{n}”", famSendTo: "To whom?", famSendHint: "Signed, and encrypted with this member's public key only. It can travel over any channel, or on paper.",
+    famInTitle: "Family secret received", famIn: "Save the secret “{n}”?", famInFrom: "Sent by {n}.", famKnown: "This secret is already saved.",
+    delFamTitle: "Remove the secret “{n}”?", delFamBody: "This family's words can no longer be computed here.",
+    needId: "Create or import an identity first.", needContact: "Add a member first.",
+    write: "Write", msgPh: "Your message", to: "Recipients", self: "myself", selfCopy: "Copy for me ({n})", noRcp: "No members: add some in the Family tab.", optSign: "Sign", optEnc: "Encrypt", optTs: "Timestamp", optBc: "drand beacon",
+    bcHint: "The beacon attaches the latest signed round of the drand network: it proves the message was not written BEFORE that moment. Producing it needs a connection; verifying it does not.",
+    produce: "Produce", needOne: "Tick at least “Sign” or “Encrypt”.", needBody: "The message is empty.", needTo: "Tick at least one recipient.", bcFail: "Beacon unreachable or invalid: message not produced.",
+    out: "To send", read: "Read", readEmpty: "Scan, import or paste a message: it will appear here.", clear: "Clear",
+    notForMe: "This message is not encrypted for any of your identities.", decFail: "Decryption failed.",
+    stEnc: "Encrypted for {c} recipient(s); read with the key of {n}.", stClear: "Not encrypted: readable by anyone who intercepts it.",
+    stSigOk: "Valid signature: {n}.", stSigMe: "Valid signature: yourself ({n}).", stSigUnknown: "Valid signature, but UNKNOWN signer ({f}).",
+    stSigBad: "INVALID SIGNATURE: content altered or signer forged.", stUnsigned: "Unsigned: nothing proves who wrote it.",
+    stMis: "Signed for ANOTHER recipient: forwarded message.", stTs: "Timestamped by the author: {d}.", stNoTs: "No timestamp.",
+    stBc: "drand beacon, round {r} ({d}).", bcVerify: "Verify the beacon", bcOk: "Beacon confirmed with drand: written no earlier than {d}.", bcOkLocal: "Beacon confirmed, drand signature verified here: written no earlier than {d}.", bcBad: "FALSE BEACON: the signature does not match the round.", bcOff: "Beacon in an old format: cannot be verified offline.",
+    slot: "UTC slot", changesIn: "Changes in", prev: "previous", famWord: "Family words", personWords: "Each person's words", pairWords: "Each pair's words",
+    me: "me", pairLocked: "Pair words are computed with your private key.", wordsLocked: "Family secrets and pair words are read with your private key.", lock: "Lock", lockedNow: "Keys locked.", lockedIdle: "Keys locked after 5 minutes without activity.", say: "say", reply: "answer", fixed: "never changes", baseWord: "Base words", baseHint: "Derived from the family secret alone: they never change, so they can be known by heart when the device is not at hand. Neither does their duress word. A fixed word wears out: once overheard by a third party it proves nothing. Prefer the rotating words whenever the device is available.", duress: "duress", duressHint: "The duress word is said INSTEAD of your word, whether asking or answering: it means “I am being forced”. Whoever hears it carries on as if nothing happened, and acts.", chal: "Challenge in person", chalTitle: "Challenge in person", chalHint: "Have the person scan this QR. Their device shows a signed answer: scan it. The challenge lasts 3 minutes.", chalScan: "Scan the answer", respTitle: "Answer to the challenge", respHint: "Show this QR to the person challenging you.", chalOk: "Identity proven: {n} holds their private key, right now.", chalUnknown: "Valid answer, but from an UNKNOWN key.", chalBad: "Invalid answer, or an answer to another challenge.", chalLate: "Valid answer but late: start the challenge again.", rot: "Announce a key replacement", rotTitle: "Key replacement", rotOld: "Old identity, the one members know", rotHint: "The old key signs the new one ({n}). Send the result to members: their page will replace your key without a new scan.", rotInTitle: "Key replacement received", rotIn: "{old} is replacing their key; the announcement is signed by their old key.", rotUnknown: "Replacement signed by a key you do not know.", rotBad: "Invalid replacement.", rotDone: "Key replaced.", oldFp: "Old fingerprint", newFp: "New fingerprint", email: "Email", emailTitle: "Email of {n}", emailPh: "name@example.ca", emailBad: "Invalid email address.", mail: "Open in my email", noEmail: "No ticked recipient has an email (Family tab).", mailSubject: "Message — Family keys", mailLong: "Long message: some email programs truncate it; paste the text if needed.", print: "Print", prPub: "Public key", prPriv: "Encrypted private key", prFam: "Family secret “{n}”", prFor: "For", prFrom: "From", prDate: "Printed", prPubNote: "Public key: no secret on this sheet. Scanned from paper it arrives as “deferred”; compare the fingerprint out loud.", prPrivNote: "Private key encrypted with a password. Without the password this sheet is useless; with it, it is the whole identity. Store it safely, away from the password.", prFamNote: "Encrypted with the public key of {to} and signed by {from}. Unreadable without the private key of {to}.", noFamWords: "Without a family secret there is no family word and no per-person word (Family tab).",
+    wordsHint: "A word lasts 5 minutes, on UTC time. Each row gives two words: whoever asks says the first, the other answers with the second, and each checks the other. Family and person words are known to everyone holding the family secret; a pair's words to two people only: they are the ones that prove a person. The device clock must be right.",
+    with: "with", bak: "JSON backup", bakHint: "Nothing sensitive is in the clear: identities are encrypted with their password; members and family secrets with your own public keys. Restoring therefore needs the password of one identity.", bakLocked: "Identities imported; the rest of the backup is waiting for the password.",
+    bakExport: "Export to JSON", bakImport: "Import a JSON", bakDone: "Backup merged: {i} identity(ies), {c} member(s), {f} secret(s) added.",
+    wipe: "Erase everything", wipeTitle: "Erase all data?", wipeBody: "Identities, members and secrets leave this browser. Without an export, this is final.", wiped: "Everything is erased.",
+    about: "About", abVersion: "Version", abFormat: "Exchange format", abStore: "Storage", abStoreV: "this browser's localStorage, for this address only", abAlgo: "Algorithms",
+    abAlgoV: "Ed25519 (signature) · X25519 + HKDF-SHA256 + AES-256-GCM (encryption) · PBKDF2-SHA256 600,000 rounds (password) · HMAC-SHA256 (words) · BLS12-381 (drand beacon)", abWords: "Word list",
+    abWordsV: "{n} French words, rude words removed (≈ 12.9 bits per word)", abNet: "Network", abNetV: "no calls, except to fetch the drand beacon when it is ticked",
+    noCam: "Camera unavailable here. Use “QR image” or “Paste text”.", scanTitle: "Scan a QR", noQrInImage: "No readable QR in this image.",
+    lang: "Français",
+  },
+};
+
+// ---------- etat ----------
+const STORE_KEY = "famille_cles_v1", SCHEMA = 2;
+const blank = () => ({ schema: SCHEMA, active: null, ids: [], contacts: [], fams: [], lang: null });
+function migrate(d) {
+  if (!d || typeof d !== "object") return blank();
+  // schema 1 -> 2 : le secret de famille en clair est scelle par sealLegacy() des qu'une identite existe.
+  const o = blank();
+  for (const k of ["ids", "contacts", "fams"]) if (Array.isArray(d[k])) o[k] = d[k];
+  o.active = d.active || null; o.lang = d.lang || null;
+  return o;
+}
+function loadStore() { try { return migrate(JSON.parse(localStorage.getItem(STORE_KEY))); } catch (e) { return blank(); } }
+const S = {
+  d: loadStore(), tab: "id", storeOk: true, supported: true,
+  keys: new Map(), pairs: new Map(), fps: new Map(), famSecrets: new Map(),
+  compose: { body: "", to: [], self: true, sign: true, enc: true, ts: true, bc: false }, out: null, read: null, words: null, chal: null, chalModal: null,
+};
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(S.d)); S.storeOk = true; }
+  catch (e) { S.storeOk = false; }
+}
+const lang = () => S.d.lang || ((navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en");
+const t = (k, v) => { let s = T[lang()][k] || T.fr[k] || k; if (v) for (const n in v) s = s.split("{" + n + "}").join(v[n]); return s; };
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (sec) => new Date(sec * 1000).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+const fmtDay = (sec) => new Date(sec * 1000).toISOString().slice(0, 10);
+const activeId = () => S.d.ids.find((i) => i.ed === S.d.active) || S.d.ids[0] || null;
+const contactBy = (ed) => S.d.contacts.find((c) => c.ed === ed);
+
+async function fpOf(card) {
+  if (!S.fps.has(card.ed)) S.fps.set(card.ed, await FC.fingerprint(card));
+  return S.fps.get(card.ed);
+}
+
+// ---------- toasts, modales ----------
+function toast(msg, kind) {
+  const el = document.createElement("div");
+  el.className = "toast" + (kind ? " toast--" + kind : "");
+  el.textContent = msg;
+  $("#toasts").appendChild(el);
+  setTimeout(() => el.remove(), kind === "bad" ? 7000 : 3500);
+}
+/** buttons : [{label, kind, act(root) -> valeur | false pour rester ouvert}]. Rend {done, close, root}. */
+const OPEN = new Set();
+const LOCK_AFTER = 5 * 60 * 1000; let lastActive = Date.now();
+/** Oublie les cles ouvertes et ferme ce qui s'en sert. */
+function lockNow(msg) {
+  if (!S.keys.size && !S.famSecrets.size) return;
+  for (const close of Array.from(OPEN)) close(null);
+  S.keys.clear(); S.pairs.clear(); S.famSecrets.clear();
+  toast(t(msg), "warn"); render();
+}
+function openModal(o) {
+  const veil = document.createElement("div");
+  veil.className = "veil";
+  veil.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><div class="modal__head"><h2>' + esc(o.title) +
+    '</h2></div><div class="modal__body">' + (o.html || "") + '</div><div class="modal__foot"></div></div>';
+  const foot = $(".modal__foot", veil);
+  let resolve; const done = new Promise((r) => { resolve = r; });
+  let closed = false;
+  const close = (v) => {
+    if (closed) return; closed = true; OPEN.delete(close);
+    document.removeEventListener("keydown", onKey);
+    if (o.onClose) o.onClose();
+    veil.remove(); resolve(v);
+  };
+  const buttons = o.buttons || [{ label: t("close") }];
+  buttons.forEach((b, i) => {
+    const el = document.createElement("button");
+    el.className = "btn" + (b.kind ? " btn--" + b.kind : "");
+    el.textContent = b.label;
+    el.addEventListener("click", async () => {
+      const v = b.act ? await b.act(veil) : null;
+      if (v !== false) close(v === undefined ? null : v);
+    });
+    if (b.kind === "solid") el.dataset.primary = "1";
+    foot.appendChild(el);
+  });
+  const onKey = (e) => {
+    if (e.key === "Escape") close(null);
+    if (e.key === "Enter" && e.target.tagName !== "TEXTAREA" && e.target.tagName !== "BUTTON") {
+      const p = $("[data-primary]", foot); if (p) { e.preventDefault(); p.click(); }
+    }
+  };
+  document.addEventListener("keydown", onKey);
+  veil.addEventListener("mousedown", (e) => { if (e.target === veil) close(null); });
+  OPEN.add(close);
+  document.body.appendChild(veil);
+  hydrate(veil);
+  const first = $("input,textarea,select", veil); if (first) first.focus();
+  if (o.onOpen) o.onOpen(veil, close);
+  return { done, close, root: veil };
+}
+const confirmModal = (title, body, label, danger) => openModal({
+  title, html: "<p>" + esc(body) + "</p>",
+  buttons: [{ label: t("cancel") }, { label, kind: danger ? "danger" : "solid", act: () => true }],
+}).done;
+
+// ---------- QR ----------
+/** QR en SVG : net a toute taille, imprimable, et sans canvas (un canvas peut s'effacer quand le navigateur manque de memoire graphique). */
+function qrSVG(text) {
+  try {
+    const q = qrcode(0, "M"); q.addData(text); q.make();
+    const n = q.getModuleCount(), m = 4; let d = "";
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) d += "M" + (k + m) + " " + (r + m) + "h1v1h-1z";
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 2 * m) + " " + (n + 2 * m) + '" shape-rendering="crispEdges" role="img" aria-label="QR">' +
+      '<rect width="100%" height="100%" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+  } catch (e) { return null; }
+}const PRINTS = new Map(); let printSeq = 0;
+/** Bloc QR + chaine + boutons. `pr` = {title, note, lines:[[libelle, valeur]]} ajoute « Imprimer ». */
+function shareHTML(str, pr) {
+  let b = '<button class="btn btn--sm" data-act="copy">' + esc(t("copy")) + '</button><button class="btn btn--sm" data-act="copyJson">' + esc(t("copyJson")) + "</button>";
+  if (pr) { const id = String(++printSeq); PRINTS.set(id, pr); b += '<button class="btn btn--sm" data-act="print" data-pid="' + id + '">' + esc(t("print")) + "</button>"; }
+  return '<div class="share"><div class="qrbox"></div><div class="fields"><textarea class="str" readonly>' + esc(str) + '</textarea><div class="row">' + b + "</div></div></div>";
+}
+async function identityLines(c) {
+  const f = await fpOf(c);
+  return [[t("name"), c.n], [t("fp"), f.hex], [t("fpWords"), f.words.join(" · ")], [t("createdOn"), fmtDay(c.ts)]];
+}
+function printSheet(str, pr) {
+  const svg = qrSVG(str);
+  if (!svg) { toast(t("tooLong"), "bad"); return; }
+  const lines = pr.lines.concat([[t("prDate"), fmt(FC.now())]]);
+  $("#sheet").innerHTML = '<div class="eyebrow">' + esc(t("title")) + " · v" + esc(APP_VERSION) + " · " + esc(FC.PREFIX.replace(":", "")) + "</div><h1>" + esc(pr.title) +
+    '</h1><dl class="kv">' + lines.map((l) => "<dt>" + esc(l[0]) + "</dt><dd>" + esc(l[1]) + "</dd>").join("") + '</dl>' + svg + "<p>" + esc(pr.note) + "</p><pre>" + esc(str) + "</pre>";
+  document.body.classList.add("printing");
+  const done = () => { document.body.classList.remove("printing"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  window.print();
+}
+function hydrate(root) {
+  root.querySelectorAll(".share").forEach((sh) => {
+    $(".qrbox", sh).innerHTML = qrSVG($(".str", sh).value) || '<div class="noqr">' + esc(t("tooLong")) + "</div>";
+  });
+}
+
+async function scanQR() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast(t("noCam"), "bad"); return null; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }); }
+  catch (e) { toast(t("noCam"), "bad"); return null; }
+  let detector = null;
+  try { if ("BarcodeDetector" in window) detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { detector = null; }
+  let running = true;
+  const m = openModal({
+    title: t("scanTitle"), html: "<video playsinline muted></video>", buttons: [{ label: t("cancel") }],
+    onClose: () => { running = false; stream.getTracks().forEach((x) => x.stop()); },
+    onOpen: (root, close) => {
+      const video = $("video", root), canvas = document.createElement("canvas");
+      video.srcObject = stream; video.play().catch(() => {});
+      const tick = async () => {
+        if (!running) return;
+        if (video.readyState >= 2 && video.videoWidth) {
+          let found = null;
+          try {
+            if (detector) { const r = await detector.detect(video); if (r.length) found = r[0].rawValue; }
+            else {
+              const s = Math.min(1, 720 / video.videoWidth);
+              canvas.width = Math.round(video.videoWidth * s); canvas.height = Math.round(video.videoHeight * s);
+              const c = canvas.getContext("2d", { willReadFrequently: true });
+              c.drawImage(video, 0, 0, canvas.width, canvas.height);
+              const r = jsQR(c.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height, { inversionAttempts: "dontInvert" });
+              if (r) found = r.data;
+            }
+          } catch (e) { detector = null; }
+          if (found) { close(found); return; }
+        }
+        setTimeout(tick, 120);
+      };
+      tick();
+    },
+  });
+  return m.done;
+}
+async function qrFromImage(file) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bmp.width * s); canvas.height = Math.round(bmp.height * s);
+  const c = canvas.getContext("2d"); c.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  const r = jsQR(c.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height, { inversionAttempts: "attemptBoth" });
+  return r ? r.data : null;
+}
+function pickFile(accept) {
+  return new Promise((resolve) => {
+    const inp = $("#filePick"); inp.value = ""; inp.accept = accept;
+    inp.onchange = () => resolve(inp.files[0] || null);
+    inp.click();
+  });
+}
+
+// ---------- cles privees ----------
+async function askPassword(title, label) {
+  return openModal({
+    title, html: '<label class="field"><span class="lbl">' + esc(label || t("pw").replace(/ \(.*/, "")) + '</span><input type="password" id="mPw" autocomplete="off"></label>',
+    buttons: [{ label: t("cancel") }, { label: t("ok"), kind: "solid", act: (r) => $("#mPw", r).value }],
+  }).done;
+}
+const PW_MIN = 8;
+/** Nouveau mot de passe, saisi deux fois, PW_MIN caracteres au moins ; null si abandon. */
+function askNewPassword(title) {
+  return openModal({
+    title, html: '<div class="fields">' + field(t("pw"), '<input type="password" id="mP1" autocomplete="new-password">') +
+      field(t("pw2"), '<input type="password" id="mP2" autocomplete="new-password">') + '<p class="hint">' + esc(t("pwHint")) + "</p></div>",
+    buttons: [{ label: t("cancel") }, { label: t("save"), kind: "solid", act: (root) => {
+      const a = $("#mP1", root).value;
+      if (a.length < PW_MIN) { toast(t("needPw"), "bad"); return false; }
+      if (a !== $("#mP2", root).value) { toast(t("pwMismatch"), "bad"); return false; }
+      return a;
+    } }],
+  }).done;
+}
+
+// ---------- secrets de famille : conserves chiffres pour mes propres cles ----------
+/** {id,n,ts,secret} -> entree stockee {id,n,ts,env}, lisible seulement avec une de mes cles privees. */
+async function sealFam(f) {
+  const body = JSON.stringify({ id: f.id, n: f.n, ts: f.ts, secret: f.secret });
+  const env = await FC.buildMessage({ body, kind: "fam", encrypt: true, recipients: S.d.ids });
+  S.famSecrets.set(f.id, f.secret);
+  return { id: f.id, n: f.n, ts: f.ts, env };
+}
+/** Secret d'une famille ; `ask` autorise la demande du mot de passe. null si verrouille. */
+async function famSecret(entry, ask) {
+  if (S.famSecrets.has(entry.id)) return S.famSecrets.get(entry.id);
+  const hints = FC.envelopeHints(entry.env || {}), me = activeId();
+  const ids = S.d.ids.slice().sort((a, b) => (a === me ? -1 : b === me ? 1 : 0));
+  for (const id of ids) {
+    if (!hints.includes(await FC.xHint(id.x))) continue;
+    const keys = ask ? await getKeys(id) : S.keys.get(id.ed);
+    if (!keys) continue;
+    try {
+      const s = JSON.parse((await FC.decryptEnvelope(entry.env, id, keys)).b).secret;
+      S.famSecrets.set(entry.id, s); return s;
+    } catch (e) { /* autre identite */ }
+  }
+  return null;
+}
+/** Schema 1 gardait le secret en clair : on le scelle des qu'une identite existe. */
+async function sealLegacy() {
+  if (!S.d.ids.length) return;
+  let changed = false;
+  for (let i = 0; i < S.d.fams.length; i++) if (S.d.fams[i].secret && !S.d.fams[i].env) { S.d.fams[i] = await sealFam(S.d.fams[i]); changed = true; }
+  if (changed) save();
+}
+
+/** Cles privees ouvertes d'une identite, mot de passe demande au besoin ; null si abandon. */
+async function getKeys(id) {
+  if (S.keys.has(id.ed)) return S.keys.get(id.ed);
+  for (;;) {
+    let pw;
+    if (id.sk.enc) { pw = await askPassword(t("unlockTitle", { n: id.n })); if (pw == null) return null; }
+    try {
+      const k = await FC.openKeys(id, pw);
+      if (!id.sk.enc) { // le mot de passe est obligatoire : une cle en clair en recoit un avant tout usage
+        const np = await askNewPassword(t("pwForce", { n: id.n })); if (np == null) return null;
+        id.sk = await FC.lockSk({ edk: k.plain.edk, xk: k.plain.xk }, np); save();
+      }
+      S.keys.set(id.ed, k); return k;
+    }
+    catch (e) {
+      if (e.message === "motdepasse" && id.sk.enc) { toast(t("badPw"), "bad"); continue; }
+      toast(t("incoherent"), "bad"); return null;
+    }
+  }
+}
+
+// ---------- entrees ----------
+async function incoming(text) {
+  let o;
+  try { o = FC.decode(text); }
+  catch (e) { toast(t(e.message === "version" ? "badVersion" : "badFormat"), "bad"); return; }
+  try {
+    if (o.t === "pub") await inPub(o);
+    else if (o.t === "priv") await inPriv(o);
+    else if (o.t === "msg") await inMsg(o);
+    else if (o.t === "bak") await inBak(o);
+    else if (o.t === "chal") await inChal(o);
+    else if (o.t === "resp") await inResp(o);
+    else if (o.t === "rot") await inRot(o);
+    else toast(t("badFormat"), "bad");
+  } catch (e) { console.error(e); toast(t("badFormat"), "bad"); }
+  render();
+}
+const cardKV = async (c) => {
+  const f = await fpOf(c);
+  return '<dl class="kv"><dt>' + esc(t("name")) + "</dt><dd><b>" + esc(c.n) + "</b></dd><dt>" + esc(t("fp")) + '</dt><dd class="mono">' + esc(f.hex) +
+    "</dd><dt>" + esc(t("fpWords")) + '</dt><dd class="fpw">' + esc(f.words.join(" · ")) + "</dd><dt>" + esc(t("createdOn")) + "</dt><dd>" + esc(fmtDay(c.ts)) + "</dd></dl>";
+};
+const st = (kind, text) => '<div class="status status--' + kind + '">' + esc(text) + "</div>";
+
+async function inPub(c) {
+  const v = await FC.verifyCard(c);
+  if (!v.ok) { toast(t("badCard"), "bad"); return; }
+  if (S.d.ids.some((i) => i.ed === c.ed)) { toast(t("ownCard"), "warn"); return; }
+  const known = contactBy(c.ed), clash = !known && S.d.contacts.find((x) => x.n === c.n);
+  let html = await cardKV(c);
+  html += v.live ? st("good", t("cardLive", { s: Math.max(0, v.age) })) : st("warn", t("cardStale", { d: fmt(c.at) }));
+  if (known) html += st("good", t("cardKnown"));
+  if (clash) html += st("bad", t("cardClash", { n: c.n }));
+  const ok = await openModal({ title: t("cardTitle"), html, buttons: [{ label: t("cancel") }, { label: known ? t("update") : t("add"), kind: "solid", act: () => true }] }).done;
+  if (!ok) return;
+  const entry = { n: c.n, ts: c.ts, ed: c.ed, x: c.x, added: known ? known.added : FC.now(), live: v.live || !!(known && known.live), at: c.at };
+  if (known) Object.assign(known, entry); else S.d.contacts.push(entry);
+  save(); S.tab = "fam"; toast(t("contactSaved"));
+}
+async function inPriv(p) {
+  if (S.d.ids.some((i) => i.ed === p.ed)) { toast(t("privExists"), "warn"); return; }
+  const id = { n: String(p.n || "").slice(0, 64), ts: p.ts, ed: p.ed, x: p.x, sk: p.sk };
+  if (!id.sk || typeof id.sk !== "object") { toast(t("badFormat"), "bad"); return; }
+  const html = (await cardKV(id)) + st(id.sk.enc ? "good" : "warn", t("protection") + " : " + t(id.sk.enc ? "protYes" : "protNo")) + "<p>" + esc(t("privIn")) + "</p>";
+  const ok = await openModal({ title: t("privInTitle"), html, buttons: [{ label: t("cancel") }, { label: t("add"), kind: "solid", act: () => true }] }).done;
+  if (!ok) return;
+  if (!(await getKeys(id))) return; // prouve que la cle privee va avec la cle publique
+  S.d.ids.push(id); if (!S.d.active) S.d.active = id.ed;
+  save(); await sealLegacy(); S.tab = "id"; toast(t("privSaved"));
+}
+async function inFam(f, fromName) {
+  if (!f.id || !f.secret || FC.unb64u(f.secret).length !== 32) { toast(t("badFormat"), "bad"); return; }
+  if (S.d.fams.some((x) => x.id === f.id)) { toast(t("famKnown"), "warn"); return; }
+  const html = "<p>" + esc(t("famIn", { n: f.n })) + "</p>" + st("good", t("famInFrom", { n: fromName }));
+  const ok = await openModal({ title: t("famInTitle"), html, buttons: [{ label: t("cancel") }, { label: t("save"), kind: "solid", act: () => true }] }).done;
+  if (!ok) return;
+  S.d.fams.push(await sealFam({ id: f.id, n: String(f.n || "").slice(0, 64), ts: f.ts, secret: f.secret }));
+  save(); S.tab = "fam"; toast(t("famSaved"));
+}
+async function inMsg(env) {
+  let p, reader = null;
+  if (env.m === "e") {
+    const hints = FC.envelopeHints(env);
+    for (const i of S.d.ids) if (!reader && hints.includes(await FC.xHint(i.x))) reader = i;
+    if (!reader) { toast(t("notForMe"), "bad"); return; }
+    const keys = await getKeys(reader); if (!keys) return;
+    try { p = await FC.decryptEnvelope(env, reader, keys); } catch (e) { toast(t("decFail"), "bad"); return; }
+  } else p = env.p;
+  if (!p || typeof p.b !== "string") { toast(t("badFormat"), "bad"); return; }
+  const v = await FC.verifyPayload(p, reader ? reader.x : null);
+  let fromFp = null;
+  if (v.signed && v.valid) fromFp = (await FC.xHint(v.from)).toUpperCase(); // signataire inconnu : abrege de sa cle
+  S.read = { p, v, reader, fromFp, count: reader ? env.r.length : 0, bc: null };
+  // balise au format courant : verifiee ici, sans reseau
+  if (p.bc && p.bc.s) { try { S.read.bc = await FC.beaconCheck(p.bc); } catch (e) { S.read.bc = null; } }
+  S.tab = "msg";
+  if (p.k === "fam" && v.valid && !v.misaddressed) {
+    const who = contactBy(v.from) || S.d.ids.find((i) => i.ed === v.from);
+    if (who) { try { await inFam(JSON.parse(p.b), who.n); S.read = null; } catch (e) { toast(t("badFormat"), "bad"); } }
+  }
+}
+/** Defi recu : je signe le nombre aleatoire de l'autre et je montre la reponse. */
+async function inChal(o) {
+  const me = activeId(); if (!me) { toast(t("needId"), "bad"); return; }
+  const keys = await getKeys(me); if (!keys) return;
+  const resp = FC.encode(await FC.answerChallenge(o, me, keys));
+  openModal({ title: t("respTitle"), html: '<p class="hint">' + esc(t("respHint")) + "</p>" + shareHTML(resp) });
+}
+/** Reponse a MON defi : prouve que l'autre detient sa cle privee, a l'instant. */
+async function inResp(o) {
+  const v = await FC.verifyResponse(o, S.chal), who = v.ok ? contactBy(v.ed) : null;
+  let line;
+  if (!v.ok) line = st("bad", t("chalBad"));
+  else if (!v.fresh) line = st("warn", t("chalLate"));
+  else if (!who) line = st("warn", t("chalUnknown"));
+  else { line = st("good", t("chalOk", { n: who.n })) + (await cardKV(who)); who.live = true; save(); }
+  if (S.chalModal) S.chalModal.close(null);
+  S.chal = null; S.chalModal = null;
+  await openModal({ title: t("chalTitle"), html: line }).done;
+}
+/** Remplacement de cle : l'ancienne cle d'un membre connu signe sa nouvelle carte. */
+async function inRot(o) {
+  const v = await FC.verifyRotation(o);
+  if (!v.ok) { toast(t("rotBad"), "bad"); return; }
+  const old = contactBy(o.old);
+  if (!old) { toast(t("rotUnknown"), "bad"); return; }
+  const html = "<p>" + esc(t("rotIn", { old: old.n })) + '</p><dl class="kv"><dt>' + esc(t("oldFp")) + '</dt><dd class="mono">' + esc((await fpOf(old)).hex) +
+    "</dd><dt>" + esc(t("newFp")) + '</dt><dd class="mono">' + esc((await fpOf(o.card)).hex) + "</dd><dt>" + esc(t("name")) + "</dt><dd>" + esc(o.card.n) + "</dd></dl>";
+  const ok = await openModal({ title: t("rotInTitle"), html, buttons: [{ label: t("cancel") }, { label: t("update"), kind: "solid", act: () => true }] }).done;
+  if (!ok) return;
+  S.d.contacts = S.d.contacts.filter((c) => c.ed !== o.card.ed || c === old);
+  Object.assign(old, { n: o.card.n, ts: o.card.ts, ed: o.card.ed, x: o.card.x, at: o.card.at });
+  S.pairs.clear(); save(); S.tab = "fam"; toast(t("rotDone"));
+}
+/**
+ * Sauvegarde : les identites y sont chiffrees par leur mot de passe ; tout le reste (membres,
+ * secrets de famille) est scelle avec mes propres cles publiques, donc lisible seulement
+ * apres avoir rouvert une de ces identites. Une sauvegarde 1.0.0 (champ `data`, en clair) se lit encore.
+ */
+async function inBak(o) {
+  let d = { ids: [], contacts: [], fams: [] }, i = 0, c = 0, f = 0;
+  if (o.data) d = migrate(o.data);
+  else {
+    for (const x of Array.isArray(o.ids) ? o.ids : []) if (x.ed && x.x && x.sk && x.sk.enc) d.ids.push({ n: String(x.n || "").slice(0, 64), ts: x.ts, ed: x.ed, x: x.x, sk: x.sk });
+  }
+  for (const x of d.ids) if (x.ed && x.sk && !S.d.ids.some((y) => y.ed === x.ed)) { S.d.ids.push(x); i++; }
+  if (!S.d.active && S.d.ids.length) S.d.active = S.d.ids[0].ed;
+  if (o.sealed) {
+    const hints = FC.envelopeHints(o.sealed); let reader = null;
+    for (const id of S.d.ids) if (!reader && hints.includes(await FC.xHint(id.x))) reader = id;
+    const keys = reader ? await getKeys(reader) : null;
+    if (!keys) { save(); toast(t(reader ? "bakLocked" : "notForMe"), "bad"); return; }
+    try { const inner = JSON.parse((await FC.decryptEnvelope(o.sealed, reader, keys)).b); d.contacts = inner.contacts || []; d.fams = inner.fams || []; }
+    catch (e) { save(); toast(t("decFail"), "bad"); return; }
+  }
+  for (const x of d.contacts) if (x.ed && !contactBy(x.ed) && !S.d.ids.some((y) => y.ed === x.ed)) { S.d.contacts.push(x); c++; }
+  for (const x of d.fams) if (x.id && (x.env || x.secret) && !S.d.fams.some((y) => y.id === x.id)) { S.d.fams.push(x); f++; }
+  if (!S.d.active && S.d.ids.length) S.d.active = S.d.ids[0].ed;
+  await sealLegacy();
+  save(); toast(t("bakDone", { i, c, f }));
+}
+
+// ---------- vues ----------
+const panel = (title, body, count) => '<section class="panel"><div class="panel__head"><h2>' + esc(title) + "</h2>" +
+  (count != null ? '<span class="count">' + esc(count) + "</span>" : "") + '</div><div class="panel__body">' + body + "</div></section>";
+const field = (label, control) => '<label class="field"><span class="lbl">' + esc(label) + "</span>" + control + "</label>";
+
+async function viewId() {
+  const me = activeId(); let h = "";
+  if (me) {
+    const f = await fpOf(me);
+    let body = '<dl class="kv"><dt>' + esc(t("name")) + "</dt><dd><b>" + esc(me.n) + "</b></dd><dt>" + esc(t("fp")) + '</dt><dd class="mono">' + esc(f.hex) +
+      "</dd><dt>" + esc(t("fpWords")) + '</dt><dd class="fpw">' + esc(f.words.join(" · ")) + "</dd><dt>" + esc(t("createdOn")) + "</dt><dd>" + esc(fmtDay(me.ts)) +
+      "</dd><dt>" + esc(t("protection")) + "</dt><dd>" + esc(t(me.sk.enc ? "protYes" : "protNo")) + "</dd></dl>";
+    body += '<div class="row"><button class="btn btn--solid" data-act="live">' + esc(t("showQr")) + '</button><button class="btn" data-act="exportPriv">' + esc(t("exportPriv")) +
+      '</button><button class="btn" data-act="changePw">' + esc(t("changePw")) + '</button>' + (S.d.ids.length > 1 ? '<button class="btn" data-act="rotate">' + esc(t("rot")) + "</button>" : "") + '<button class="btn btn--danger" data-act="delId">' + esc(t("del")) + "</button></div>";
+    h += panel(t("who"), body);
+    if (S.d.ids.length > 1) {
+      let rows = "";
+      for (const i of S.d.ids) rows += "<tr><td><b>" + esc(i.n) + '</b></td><td class="mono">' + esc((await fpOf(i)).hex) + '</td><td class="act">' +
+        (i.ed === me.ed ? '<span class="chip">' + esc(t("active")) + "</span>" : '<button class="btn btn--sm" data-act="useId" data-ed="' + esc(i.ed) + '">' + esc(t("use")) + "</button>") + "</td></tr>";
+      h += panel(t("myIds"), "<table><tbody>" + rows + "</tbody></table>", S.d.ids.length);
+    }
+  }
+  const form = '<div class="fields">' + field(t("name"), '<input type="text" id="nName" maxlength="64" autocomplete="off" placeholder="' + esc(t("namePh")) + '">') +
+    '<div class="fields fields--2">' + field(t("pw"), '<input type="password" id="nPw" autocomplete="new-password">') + field(t("pw2"), '<input type="password" id="nPw2" autocomplete="new-password">') +
+    '</div><p class="hint">' + esc(t("pwHint")) + '</p><div class="row"><button class="btn btn--solid" data-act="createId">' + esc(t("create")) + "</button></div></div>";
+  h += me ? '<details class="panel"><summary class="panel__head"><h2>' + esc(t("newId")) + '</h2></summary><div class="panel__body">' + form + "</div></details>" : panel(t("newId"), form);
+  return h;
+}
+
+async function viewFam() {
+  let rows = "";
+  for (const c of S.d.contacts) rows += "<tr><td><b>" + esc(c.n) + '</b><div class="mono">' + esc((await fpOf(c)).hex) + "</div>" + (c.email ? '<div class="mono">' + esc(c.email) + "</div>" : "") + "</td><td>" +
+    '<span class="chip">' + esc(t(c.live ? "seenLive" : "seenLater")) + '</span></td><td class="act"><div class="row row--end"><button class="btn btn--sm" data-act="setEmail" data-ed="' + esc(c.ed) + '">' + esc(t("email")) + '</button><button class="btn btn--sm btn--danger" data-act="delContact" data-ed="' + esc(c.ed) + '">' + esc(t("remove")) + "</button></div></td></tr>";
+  const chalBtn = '<div class="row" style="margin-top:14px"><button class="btn" data-act="chalStart">' + esc(t("chal")) + "</button></div>";
+  let h = panel(t("contacts"), (rows ? "<table><thead><tr><th>" + esc(t("name")) + "</th><th>" + esc(t("seen")) + "</th><th></th></tr></thead><tbody>" + rows + "</tbody></table>"
+    : '<p class="empty">' + esc(t("noContacts")) + "</p>") + chalBtn, S.d.contacts.length);
+  let fr = "";
+  for (const f of S.d.fams) fr += "<tr><td><b>" + esc(f.n) + '</b><div class="mono">' + esc(fmtDay(f.ts)) + '</div></td><td class="act"><div class="row row--end"><button class="btn btn--sm" data-act="famSend" data-id="' + esc(f.id) +
+    '">' + esc(t("famSend")) + '</button><button class="btn btn--sm btn--danger" data-act="delFam" data-id="' + esc(f.id) + '">' + esc(t("remove")) + "</button></div></td></tr>";
+  const mk = '<div class="fields" style="margin-top:14px">' + field(t("famName"), '<input type="text" id="fName" maxlength="64" autocomplete="off" placeholder="' + esc(t("famPh")) + '">') +
+    '<div class="row"><button class="btn" data-act="famCreate">' + esc(t("famCreate")) + "</button></div></div>";
+  h += panel(t("fams"), (fr ? "<table><tbody>" + fr + "</tbody></table>" : '<p class="empty">' + esc(t("noFams")) + "</p>") + mk, S.d.fams.length);
+  return h;
+}
+
+function recipientChecks(c) {
+  const me = activeId(); let o = "";
+  for (const x of S.d.contacts) o += '<label class="check"><input type="checkbox" data-rcp="' + esc(x.ed) + '"' + (c.to.includes(x.ed) ? " checked" : "") + ">" + esc(x.n) + "</label>";
+  if (!S.d.contacts.length) o += '<span class="empty">' + esc(t("noRcp")) + "</span>";
+  if (me) o += '<label class="check"><input type="checkbox" id="cSelf"' + (c.self ? " checked" : "") + ">" + esc(t("selfCopy", { n: me.n })) + "</label>";
+  return o;
+}
+async function viewMsg() {
+  const c = S.compose, ck = (id, on, label) => '<label class="check"><input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + ">" + esc(label) + "</label>";
+  let w = '<div class="fields">' + field(t("write"), '<textarea id="cBody" spellcheck="true" placeholder="' + esc(t("msgPh")) + '">' + esc(c.body) + "</textarea>") +
+    '<div class="field"><span class="lbl">' + esc(t("to")) + '</span><div class="row" style="gap:6px 16px">' + recipientChecks(c) + "</div></div>" +
+    '<div class="row" style="gap:16px">' + ck("cSign", c.sign, t("optSign")) + ck("cEnc", c.enc, t("optEnc")) + ck("cTs", c.ts, t("optTs")) + ck("cBc", c.bc, t("optBc")) + "</div>" +
+    '<p class="hint">' + esc(t("bcHint")) + '</p><div class="row"><button class="btn btn--solid" data-act="produce">' + esc(t("produce")) + "</button></div></div>";
+  if (S.out) w += '<div class="lbl" style="margin-top:16px">' + esc(t("out")) + "</div>" + shareHTML(S.out) +
+    '<div class="row" style="margin-top:10px"><button class="btn btn--sm" data-act="mailOut">' + esc(t("mail")) + "</button></div>";
+  let h = panel(t("write"), w), r;
+  if (!S.read) r = '<p class="empty">' + esc(t("readEmpty")) + "</p>";
+  else {
+    const { p, v, reader, fromFp, bc, count } = S.read;
+    r = reader ? st("good", t("stEnc", { n: reader.n, c: count })) : st("warn", t("stClear"));
+    if (!v.signed) r += st("warn", t("stUnsigned"));
+    else if (!v.valid) r += st("bad", t("stSigBad"));
+    else {
+      const known = contactBy(v.from), mine = S.d.ids.find((i) => i.ed === v.from);
+      r += known ? st("good", t("stSigOk", { n: known.n })) : mine ? st("good", t("stSigMe", { n: mine.n })) : st("warn", t("stSigUnknown", { f: fromFp }));
+      if (v.misaddressed) r += st("bad", t("stMis"));
+    }
+    r += p.ts != null ? st(v.valid ? "good" : "warn", t("stTs", { d: fmt(p.ts) })) : st("muted", t("stNoTs"));
+    if (p.bc) {
+      r += st("muted", t("stBc", { r: p.bc.r, d: fmt(FC.beaconTime(p.bc.r)) }));
+      if (bc) r += bc.off ? st("warn", t("bcOff")) : bc.ok ? st(v.valid ? "good" : "warn", t(bc.local ? "bcOkLocal" : "bcOk", { d: fmt(bc.time) })) : st("bad", t("bcBad"));
+    }
+    r += '<div class="body">' + esc(p.k === "fam" ? "[" + t("fams") + "]" : p.b) + '</div><div class="row" style="margin-top:12px">' +
+      (p.bc && !bc ? '<button class="btn btn--sm" data-act="bcVerify">' + esc(t("bcVerify")) + "</button>" : "") +
+      '<button class="btn btn--sm" data-act="clearRead">' + esc(t("clear")) + "</button></div>";
+  }
+  return h + panel(t("read"), r);
+}
+
+async function computeWords() {
+  const slot = FC.slotOf(), me = activeId(), w = { slot, fams: [], pairs: [], locked: false };
+  for (const f of S.d.fams) {
+    const secret = await famSecret(f, false);
+    if (!secret) { w.locked = true; continue; }
+    const people = [];
+    if (me) people.push({ n: me.n + " (" + t("me") + ")", ed: me.ed });
+    for (const c of S.d.contacts) people.push({ n: c.n, ed: c.ed });
+    for (const p of people) { p.w = await FC.personWord(secret, p.ed, slot); p.prev = await FC.personWord(secret, p.ed, slot - 1); p.alt = await FC.personDuress(secret, p.ed, slot); }
+    w.fams.push({ n: f.n, w: await FC.familyWord(secret, slot), prev: await FC.familyWord(secret, slot - 1), alt: await FC.familyDuress(secret, slot), people,
+      base: { w: await FC.familyBase(secret), alt: await FC.familyBaseDuress(secret) } });
+  }
+  if (me && S.d.contacts.length) {
+    const keys = S.keys.get(me.ed);
+    if (!keys) w.locked = true;
+    else for (const c of S.d.contacts) {
+      const k = me.ed + "|" + c.ed;
+      if (!S.pairs.has(k)) S.pairs.set(k, await FC.pairSecret(keys, me.x, c.x));
+      w.pairs.push({ n: c.n, w: await FC.pairWord(S.pairs.get(k), slot), prev: await FC.pairWord(S.pairs.get(k), slot - 1), alt: await FC.pairDuress(S.pairs.get(k), slot) });
+    }
+  }
+  S.words = w;
+}
+function wordRow(label, x, lead) {
+  const [say, reply] = x.w.split(" "), part = (k, w) => '<div><div class="lbl">' + esc(t(k)) + '</div><div class="word__w">' + esc(w) + "</div></div>";
+  return '<div class="word' + (lead ? " word--lead" : "") + '"><div><div class="lbl word__who">' + esc(label) + '</div><div class="word__pair">' + part("say", say) + part("reply", reply) +
+    '</div><div class="word__alt">' + esc(t("duress")) + " : " + esc(x.alt) + '</div></div><div class="word__prev">' + (x.prev ? esc(t("prev")) + "<br>" + esc(x.prev.replace(" ", " → ")) : esc(t("fixed"))) + "</div></div>";
+}
+async function viewMots() {
+  await computeWords();
+  const w = S.words, me = activeId();
+  let h = '<section class="panel"><div class="panel__body"><div class="clock"><span><span class="lbl">' + esc(t("slot")) + '</span> <span class="mono" id="slotAt"></span></span>' +
+    '<span><span class="lbl">' + esc(t("changesIn")) + '</span> <b id="slotLeft"></b></span></div><div class="meter"><i id="slotBar"></i></div></div></section>';
+  if (w.locked && me) h += panel(t("unlock"), '<p class="empty">' + esc(t("wordsLocked")) + '</p><div class="row" style="margin-top:10px"><button class="btn btn--solid" data-act="unlockPairs">' + esc(t("unlock")) + "</button></div>");
+  if (!S.d.fams.length) h += panel(t("famWord"), '<p class="empty">' + esc(t("noFamWords")) + "</p>");
+  for (const f of w.fams) {
+    h += panel(t("baseWord") + " — " + f.n, wordRow(f.n, f.base, true) + '<p class="hint">' + esc(t("baseHint")) + "</p>");
+    h += panel(t("famWord") + " — " + f.n, wordRow(f.n, f, true));
+    if (f.people.length) h += panel(t("personWords") + " — " + f.n, f.people.map((p) => wordRow(p.n, p)).join(""), f.people.length);
+  }
+  let pb;
+  if (!me) pb = '<p class="empty">' + esc(t("needId")) + "</p>";
+  else if (!S.d.contacts.length) pb = '<p class="empty">' + esc(t("needContact")) + "</p>";
+  else if (!w.pairs.length) pb = '<p class="empty">' + esc(t("pairLocked")) + "</p>";
+  else pb = w.pairs.map((p) => wordRow(me.n + " " + t("with") + " " + p.n, p)).join("");
+  h += panel(t("pairWords"), pb, w.pairs.length || null);
+  return h + '<p class="hint">' + esc(t("wordsHint")) + '</p><p class="hint">' + esc(t("duressHint")) + "</p>";
+}
+function tickWords() {
+  const el = $("#slotLeft"); if (!el) return;
+  const now = Date.now() / 1000, left = FC.SLOT_SECONDS - (now % FC.SLOT_SECONDS), slot = FC.slotOf();
+  if (S.words && S.words.slot !== slot) { render(); return; }
+  el.textContent = Math.floor(left / 60) + ":" + String(Math.floor(left % 60)).padStart(2, "0");
+  $("#slotAt").textContent = fmt(slot * FC.SLOT_SECONDS);
+  $("#slotBar").style.width = (100 * (1 - left / FC.SLOT_SECONDS)).toFixed(1) + "%";
+}
+
+async function viewBak() {
+  let h = panel(t("bak"), '<p class="hint">' + esc(t("bakHint")) + '</p><div class="row"><button class="btn btn--solid" data-act="bakExport">' + esc(t("bakExport")) +
+    '</button><button class="btn" data-act="bakCopy">' + esc(t("copyJson")) + '</button><button class="btn" data-act="bakImport">' + esc(t("bakImport")) + '</button><button class="btn btn--danger" data-act="wipe">' + esc(t("wipe")) + "</button></div>",
+    S.d.ids.length + " · " + S.d.contacts.length + " · " + S.d.fams.length);
+  const kv = [[t("abVersion"), APP_VERSION + " (" + APP_BUILD + ")"], [t("abFormat"), FC.PREFIX.replace(":", "") + " / schema " + SCHEMA], [t("abStore"), t("abStoreV")],
+    [t("abAlgo"), t("abAlgoV")], [t("abWords"), t("abWordsV", { n: FC.wordCount() })], [t("abNet"), t("abNetV")]];
+  return h + panel(t("about"), '<dl class="kv">' + kv.map((r) => "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("") + "</dl>");
+}
+
+const VIEWS = { id: viewId, fam: viewFam, msg: viewMsg, mots: viewMots, bak: viewBak };
+const TABS = [["id", "tabId"], ["fam", "tabFam"], ["msg", "tabMsg"], ["mots", "tabMots"], ["bak", "tabBak"]];
+let renderSeq = 0;
+async function render() {
+  const seq = ++renderSeq;
+  readCompose(); // ne jamais perdre un message en cours de saisie
+  document.documentElement.lang = lang();
+  document.title = t("title");
+  $("#eyebrow").textContent = t("eyebrow"); $("#title").textContent = t("title");
+  $("#whoLbl").textContent = t("who"); const me = activeId(); $("#whoName").textContent = me ? me.n : t("none");
+  $("#ver").textContent = "v" + APP_VERSION + " · " + APP_BUILD; $("#langBtn").textContent = t("lang");
+  $("#banner").innerHTML = (S.supported ? "" : '<div class="banner">' + esc(t("noSupport")) + "</div>") + (S.storeOk ? "" : '<div class="banner">' + esc(t("noStore")) + "</div>");
+  $("#bar").innerHTML = '<span class="lbl">' + esc(t("importLbl")) + '</span><button class="btn btn--sm btn--solid" data-act="scan">' + esc(t("scan")) +
+    '</button><button class="btn btn--sm" data-act="image">' + esc(t("image")) + '</button><button class="btn btn--sm" data-act="paste">' + esc(t("paste")) + "</button>" +
+    (S.d.ids.length ? '<button class="btn btn--sm" data-act="lock" style="margin-left:auto">' + esc(t("lock")) + "</button>" : "");
+  $("#tabs").innerHTML = TABS.map((x) => '<button class="tab" role="tab" data-act="tab" data-tab="' + x[0] + '" aria-selected="' + (S.tab === x[0]) + '">' + esc(t(x[1])) + "</button>").join("");
+  const html = await VIEWS[S.tab]();
+  if (seq !== renderSeq) return;
+  const view = $("#view"); view.innerHTML = html; hydrate(view);
+  tickWords();
+}
+function readCompose() {
+  if (!$("#cBody")) return;
+  S.compose = { body: $("#cBody").value, to: Array.from(document.querySelectorAll("[data-rcp]")).filter((x) => x.checked).map((x) => x.dataset.rcp), self: !!($("#cSelf") && $("#cSelf").checked), sign: $("#cSign").checked, enc: $("#cEnc").checked, ts: $("#cTs").checked, bc: $("#cBc").checked };
+}
+
+// ---------- gestes ----------
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand("copy"); ta.remove();
+  }
+}
+/** Sauvegarde sans rien en clair de sensible ; null si aucune identite ou abandon. */
+async function backupObject() {
+  if (!S.d.ids.length) { toast(t("needId"), "bad"); return null; }
+  for (const id of S.d.ids) if (!id.sk.enc && !(await getKeys(id))) return null;
+  const inner = JSON.stringify({ contacts: S.d.contacts, fams: S.d.fams });
+  const sealed = await FC.buildMessage({ body: inner, kind: "bak", encrypt: true, recipients: S.d.ids });
+  return { v: FC.FORMAT, t: "bak", app: APP_VERSION, schema: SCHEMA, at: FC.now(), ids: S.d.ids.map(FC.privExport), sealed };
+}
+const ACT = {
+  tab(el) { readCompose(); S.tab = el.dataset.tab; render(); },
+  lang() { readCompose(); S.d.lang = lang() === "fr" ? "en" : "fr"; save(); render(); },
+  async copy(el) {
+    await copyText($(".str", el.closest(".share")).value);
+    toast(t("copied"));
+  },
+  async copyJson(el) {
+    await copyText(JSON.stringify(FC.decode($(".str", el.closest(".share")).value), null, 2)); toast(t("copied"));
+  },
+  async bakCopy() { const o = await backupObject(); if (!o) return; await copyText(JSON.stringify(o, null, 2)); toast(t("copied")); },
+  async scan() { const s = await scanQR(); if (s) incoming(s); },
+  async image() {
+    const f = await pickFile("image/*"); if (!f) return;
+    let s = null; try { s = await qrFromImage(f); } catch (e) { s = null; }
+    if (s) incoming(s); else toast(t("noQrInImage"), "bad");
+  },
+  async paste() {
+    const s = await openModal({
+      title: t("pasteTitle"), html: '<textarea class="str" id="mPaste" placeholder="' + esc(t("pastePh")) + '"></textarea>',
+      buttons: [{ label: t("cancel") }, { label: t("ok"), kind: "solid", act: (r) => $("#mPaste", r).value }],
+    }).done;
+    if (s && s.trim()) incoming(s);
+  },
+  async createId() {
+    const n = $("#nName").value.trim(), pw = $("#nPw").value, pw2 = $("#nPw2").value;
+    if (!n) return toast(t("needName"), "bad");
+    if (pw.length < PW_MIN) return toast(t("needPw"), "bad");
+    if (pw !== pw2) return toast(t("pwMismatch"), "bad");
+    const id = await FC.generateIdentity(n);
+    S.keys.set(id.ed, await FC.openKeys(id));
+    id.sk = await FC.lockSk(id.sk, pw);
+    S.d.ids.push(id); S.d.active = id.ed; save(); await sealLegacy(); toast(t("created")); render();
+  },
+  useId(el) { S.d.active = el.dataset.ed; save(); render(); },
+  lock() { lockNow("lockedNow"); },
+  chalStart() {
+    S.chal = FC.newChallenge();
+    S.chalModal = openModal({
+      title: t("chalTitle"), html: '<p class="hint">' + esc(t("chalHint")) + "</p>" + shareHTML(FC.encode(S.chal)),
+      buttons: [{ label: t("close") }, { label: t("chalScan"), kind: "solid", act: async () => { const s = await scanQR(); if (s) incoming(s); return false; } }],
+    });
+  },
+  async setEmail(el) {
+    const c = contactBy(el.dataset.ed);
+    const v = await openModal({
+      title: t("emailTitle", { n: c.n }), html: field(t("email"), '<input type="text" inputmode="email" id="mEmail" autocomplete="off" placeholder="' + esc(t("emailPh")) + '" value="' + esc(c.email || "") + '">'),
+      buttons: [{ label: t("cancel") }, { label: t("save"), kind: "solid", act: (r) => ({ email: $("#mEmail", r).value.trim() }) }],
+    }).done;
+    if (!v) return;
+    if (v.email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(v.email)) return toast(t("emailBad"), "bad");
+    if (v.email) c.email = v.email; else delete c.email;
+    save(); render();
+  },
+  /** Ouvre le logiciel de courriel de l'appareil, adresses des destinataires coches deja remplies. Rien n'est envoye par la page. */
+  mailOut() {
+    readCompose();
+    const to = S.compose.to.map(contactBy).filter((c) => c && c.email).map((c) => c.email);
+    if (!to.length) return toast(t("noEmail"), "bad");
+    if (S.out.length > 1800) toast(t("mailLong"), "warn");
+    const a = document.createElement("a");
+    a.href = "mailto:" + to.map(encodeURIComponent).join(",") + "?subject=" + encodeURIComponent(t("mailSubject")) + "&body=" + encodeURIComponent(S.out);
+    document.body.appendChild(a); a.click(); a.remove();
+  },
+  async rotate() {
+    const me = activeId(), others = S.d.ids.filter((i) => i.ed !== me.ed);
+    const ed = await openModal({
+      title: t("rotTitle"), html: '<p class="hint">' + esc(t("rotHint", { n: me.n })) + "</p>" + field(t("rotOld"), '<select id="mOld">' + others.map((i) => '<option value="' + esc(i.ed) + '">' + esc(i.n) + "</option>").join("") + "</select>"),
+      buttons: [{ label: t("cancel") }, { label: t("ok"), kind: "solid", act: (r) => $("#mOld", r).value }],
+    }).done;
+    const old = others.find((i) => i.ed === ed); if (!old) return;
+    const ko = await getKeys(old); if (!ko) return;
+    const kn = await getKeys(me); if (!kn) return;
+    openModal({ title: t("rotTitle"), html: shareHTML(FC.encode(await FC.makeRotation(old, ko, me, kn))) });
+  },
+  async live() {
+    const me = activeId(), keys = await getKeys(me); if (!keys) return;
+    let timer, left = 0;
+    const pr = { title: t("prPub") + " — " + me.n, note: t("prPubNote"), lines: await identityLines(me) };
+    openModal({
+      title: t("liveTitle"), html: '<p class="hint">' + esc(t("liveHint")) + '</p><div id="liveBox"></div><p class="mono">' + esc(t("liveNext")) + ' <b id="liveLeft"></b> s</p>',
+      onClose: () => clearInterval(timer),
+      onOpen: (root) => {
+        const step = async () => {
+          if (left <= 0) {
+            left = 30;
+            $("#liveBox", root).innerHTML = shareHTML(FC.encode(await FC.makeCard(me, keys)), pr);
+            hydrate(root);
+          }
+          $("#liveLeft", root).textContent = left; left--;
+        };
+        step(); timer = setInterval(step, 1000);
+      },
+    });
+  },
+  async exportPriv() {
+    const me = activeId();
+    if (!me.sk.enc && !(await getKeys(me))) return; // une cle sans mot de passe ne sort jamais
+    const pr = { title: t("prPriv") + " — " + me.n, note: t("prPrivNote"), lines: await identityLines(me) };
+    openModal({ title: t("privTitle") + " — " + me.n, html: st("warn", t("privWarnEnc")) + shareHTML(FC.encode(FC.privExport(me)), pr) });
+  },
+  async changePw() {
+    const me = activeId(), keys = await getKeys(me); if (!keys) return;
+    const pw = await askNewPassword(t("pwTitle")); if (pw == null) return;
+    me.sk = await FC.lockSk({ edk: keys.plain.edk, xk: keys.plain.xk }, pw);
+    save(); toast(t("pwDone")); render();
+  },
+  print(el) { printSheet($(".str", el.closest(".share")).value, PRINTS.get(el.dataset.pid)); },
+  async delId() {
+    const me = activeId();
+    if (!(await confirmModal(t("delIdTitle", { n: me.n }), t("delIdBody"), t("del"), true))) return;
+    S.d.ids = S.d.ids.filter((i) => i.ed !== me.ed); S.keys.delete(me.ed);
+    S.d.active = S.d.ids.length ? S.d.ids[0].ed : null; save(); render();
+  },
+  async delContact(el) {
+    const c = contactBy(el.dataset.ed);
+    if (!(await confirmModal(t("delContactTitle", { n: c.n }), t("delContactBody"), t("remove"), true))) return;
+    S.d.contacts = S.d.contacts.filter((x) => x.ed !== c.ed); save(); render();
+  },
+  async famCreate() {
+    const n = $("#fName").value.trim(); if (!n) return toast(t("needName"), "bad");
+    if (!activeId()) return toast(t("needId"), "bad");
+    S.d.fams.push(await sealFam(FC.newFamily(n))); save(); toast(t("famSaved")); render();
+  },
+  /** Le secret ne sort que chiffre pour UN membre (ou pour soi), signe par l'identite active. */
+  async famSend(el) {
+    const f = S.d.fams.find((x) => x.id === el.dataset.id), me = activeId();
+    if (!me) return toast(t("needId"), "bad");
+    const keys = await getKeys(me); if (!keys) return;
+    const secret = await famSecret(f, true); if (!secret) return toast(t("decFail"), "bad");
+    const body = JSON.stringify({ id: f.id, n: f.n, ts: f.ts, secret });
+    const who = (ed) => contactBy(ed) || S.d.ids.find((i) => i.ed === ed);
+    const opts = S.d.contacts.map((c) => '<option value="' + esc(c.ed) + '">' + esc(c.n) + "</option>").join("") +
+      S.d.ids.map((i) => '<option value="' + esc(i.ed) + '">' + esc(i.n) + " (" + esc(t("self")) + ")</option>").join("");
+    openModal({
+      title: t("famSendTitle", { n: f.n }),
+      html: '<p class="hint">' + esc(t("famSendHint")) + "</p>" + field(t("famSendTo"), '<select id="mTo">' + opts + '</select>') + '<div id="famBox"></div>',
+      onOpen: (root) => {
+        const make = async () => {
+          const to = who($("#mTo", root).value);
+          const env = await FC.buildMessage({ body, kind: "fam", sign: true, encrypt: true, identity: me, keys, recipients: [to], ts: FC.now() });
+          const pr = { title: t("prFam", { n: f.n }), note: t("prFamNote", { to: to.n, from: me.n }),
+            lines: [[t("prFor"), to.n + " · " + (await fpOf(to)).hex], [t("prFrom"), me.n + " · " + (await fpOf(me)).hex]] };
+          $("#famBox", root).innerHTML = shareHTML(FC.encode(env), pr); hydrate(root);
+        };
+        $("#mTo", root).addEventListener("change", make); make();
+      },
+    });
+  },
+  async delFam(el) {
+    const f = S.d.fams.find((x) => x.id === el.dataset.id);
+    if (!(await confirmModal(t("delFamTitle", { n: f.n }), t("delFamBody"), t("remove"), true))) return;
+    S.d.fams = S.d.fams.filter((x) => x.id !== f.id); save(); render();
+  },
+  async produce() {
+    readCompose(); const c = S.compose, me = activeId();
+    if (!c.body.trim()) return toast(t("needBody"), "bad");
+    if (!c.sign && !c.enc) return toast(t("needOne"), "bad");
+    const recipients = c.to.map(contactBy).filter(Boolean);
+    if (c.enc && c.self && me) recipients.push(me);
+    if (c.enc && !recipients.length) return toast(t("needTo"), "bad");
+    let keys = null;
+    if (c.sign) { if (!me) return toast(t("needId"), "bad"); keys = await getKeys(me); if (!keys) return; }
+    let bc = null;
+    if (c.bc) { try { bc = await FC.beaconLatest(); } catch (e) { return toast(t("bcFail"), "bad"); } }
+    const env = await FC.buildMessage({ body: c.body, sign: c.sign, encrypt: c.enc, identity: me, keys, recipients, ts: c.ts ? FC.now() : null, bc });
+    S.out = FC.encode(env); render();
+  },
+  async bcVerify() {
+    try { S.read.bc = await FC.beaconCheck(S.read.p.bc); } catch (e) { S.read.bc = { off: true }; }
+    render();
+  },
+  clearRead() { readCompose(); S.read = null; render(); },
+  async unlockPairs() { if (await getKeys(activeId())) render(); },
+  async bakExport() {
+    const o = await backupObject(); if (!o) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 2)], { type: "application/json" }));
+    a.download = "famille-cles-" + fmtDay(FC.now()) + ".json";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  },
+  async bakImport() { const f = await pickFile("application/json,.json"); if (f) incoming(await f.text()); },
+  async wipe() {
+    if (!(await confirmModal(t("wipeTitle"), t("wipeBody"), t("wipe"), true))) return;
+    S.d = Object.assign(blank(), { lang: S.d.lang }); S.keys.clear(); S.pairs.clear(); S.famSecrets.clear(); S.out = null; S.read = null; save(); toast(t("wiped")); render();
+  },
+};
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-act]"); if (!el || el.disabled) return;
+  const fn = ACT[el.dataset.act]; if (!fn) return;
+  Promise.resolve(fn(el)).catch((err) => { console.error(err); toast(String(err.message || err), "bad"); });
+});
+
+(async () => {
+  S.supported = await FC.supported();
+  if (S.supported) await sealLegacy();
+  save();
+  await render();
+  for (const ev of ["pointerdown", "keydown"]) document.addEventListener(ev, () => { lastActive = Date.now(); }, true);
+  setInterval(() => { if (Date.now() - lastActive > LOCK_AFTER) lockNow("lockedIdle"); tickWords(); }, 1000);
+})();
