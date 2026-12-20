@@ -3,14 +3,13 @@
   uv run --project C:/Users/alex/git/famille-cles C:/Users/alex/git/famille-cles/build.py
 
 La version vient du fichier VERSION ; l'estampille de construction porte la date
-UTC et, si le depot en a un, l'abrege du commit. L'empreinte SHA-256 affichee a
+UTC. L'empreinte SHA-256 affichee a
 la fin est celle a comparer entre membres pour s'assurer d'avoir le meme fichier.
 """
 from __future__ import annotations
 
 import hashlib
 import json
-import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -20,17 +19,6 @@ ROOT = Path(__file__).resolve().parent
 
 def read(rel: str) -> str:
   return (ROOT / rel).read_text(encoding="utf-8")
-
-
-def git_stamp() -> str:
-  try:
-    out = subprocess.run(
-      ["git", "-C", str(ROOT), "describe", "--always", "--dirty"],
-      capture_output=True, text=True, timeout=20,
-    )
-    return out.stdout.strip() if out.returncode == 0 else ""
-  except (OSError, subprocess.SubprocessError):
-    return ""
 
 
 def main() -> int:
@@ -43,8 +31,7 @@ def main() -> int:
     print("vendor/fr_mots.json ne correspond pas a fr_long.json moins fr_exclus.json", file=sys.stderr)
     return 1
   stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-  commit = git_stamp()
-  build = f"{stamp} {commit}".strip()
+  build = stamp  # date seule : le fichier est construit AVANT son commit, un abrege de commit y serait toujours faux
 
   parts = {
     "/*__QRCODE__*/": read("vendor/qrcode.js"),

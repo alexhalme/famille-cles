@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 1.6.0 — 2026-12-20
+
+- Import : une zone pointillée remplace les trois boutons. On y colle (Ctrl+V) ou dépose une
+  image de QR ou un texte ; un clic ouvre une fenêtre avec la caméra, un champ où coller et
+  un bouton de sélection de fichier. Le collage marche partout dans la page, hors champ de saisie.
+- Mots : sur une même ligne, les deux mots normaux à gauche en vert, le mot de contrainte à
+  droite en rouge, en police à chasse fixe.
+- Sauvegarde : bouton « Télécharger cette page (HTML) », avec le SHA-256 du fichier.
+- Mots d'une autre date : section repliée en bas de l'onglet, pour retrouver les mots de
+  n'importe quel créneau et valider après coup un mot entendu.
+
 ## 1.5.0 — 2026-12-20
 
 - Habillage repris d'access-kit-recovery : fond crème, texte mono, titres serif italique, accent olive.

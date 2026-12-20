@@ -6,7 +6,7 @@ const T = {
   fr: {
     eyebrow: "Signer · chiffrer · se reconnaître", title: "Clés de famille", who: "Identité active", none: "aucune",
     tabId: "Identité", tabFam: "Famille", tabMsg: "Messages", tabMots: "Mots", tabBak: "Sauvegarde",
-    importLbl: "Importer", scan: "Scanner un QR", image: "Image d'un QR", paste: "Coller un texte",
+    importLbl: "Importer", importZone: "coller (Ctrl+V), déposer ou cliquer : QR, image, texte", importTitle: "Importer une clé, un message, un secret", importCam: "Caméra : présentez un QR", importPaste: "Ou coller ici un texte ou une image (Ctrl+V)", pickFile: "Choisir un fichier",
     pasteTitle: "Coller une clé, un message ou un secret", pastePh: "FC1:… ou JSON", ok: "OK", cancel: "Annuler", close: "Fermer",
     copy: "Copier", copyJson: "Copier le JSON", copied: "Copié.", add: "Ajouter", update: "Mettre à jour", remove: "Retirer", del: "Supprimer", save: "Enregistrer",
     noSupport: "Ce navigateur ne sait pas faire Ed25519 / X25519 (WebCrypto). Il faut un navigateur de 2025 ou plus récent.",
@@ -47,7 +47,7 @@ const T = {
     stMis: "Signé pour un AUTRE destinataire : message réacheminé.", stTs: "Horodaté par l'auteur : {d}.", stNoTs: "Sans horodatage.",
     stBc: "Balise drand, ronde {r} ({d}).", bcVerify: "Vérifier la balise", bcOk: "Balise confirmée auprès de drand : écrit au plus tôt le {d}.", bcOkLocal: "Balise confirmée, signature drand vérifiée ici : écrit au plus tôt le {d}.", bcBad: "BALISE FAUSSE : la signature ne correspond pas à la ronde.", bcOff: "Balise d'un ancien format : vérification impossible hors ligne.",
     slot: "Créneau UTC", changesIn: "Change dans", prev: "précédent", famWord: "Mots de la famille", personWords: "Mots de chaque personne", pairWords: "Mots de chaque paire",
-    me: "moi", pairLocked: "Les mots de paire se calculent avec votre clé privée.", wordsLocked: "Les secrets de famille et les mots de paire se lisent avec votre clé privée.", lock: "Verrouiller", lockedNow: "Clés verrouillées.", lockedIdle: "Clés verrouillées après 5 minutes sans activité.", say: "on dit", reply: "on répond", fixed: "ne change pas", baseWord: "Mots de base", baseHint: "Tirés du secret de famille seul : ils ne changent jamais, pour être sus par cœur quand on n'a pas l'appareil. Leur mot de contrainte non plus. Un mot fixe s'use : entendu une fois par un tiers, il ne prouve plus rien. Préférer les mots tournants dès qu'on a l'appareil.", duress: "contrainte", duressHint: "Le mot de contrainte se dit À LA PLACE de son mot, que l'on demande ou que l'on réponde : il signifie « on me force ». Celui qui l'entend fait comme si de rien n'était, et agit.", chal: "Défier en personne", chalTitle: "Défi en personne", chalHint: "Faites scanner ce QR par la personne. Son appareil affiche une réponse signée : scannez-la. Le défi vaut 3 minutes.", chalScan: "Scanner la réponse", respTitle: "Réponse au défi", respHint: "Montrez ce QR à la personne qui vous défie.", chalOk: "Identité prouvée : {n} détient sa clé privée, à l'instant.", chalUnknown: "Réponse valide, mais d'une clé INCONNUE.", chalBad: "Réponse invalide, ou réponse à un autre défi.", chalLate: "Réponse valide mais tardive : recommencez le défi.", rot: "Annoncer un remplacement de clé", rotTitle: "Remplacement de clé", rotOld: "Ancienne identité, celle que les membres connaissent", rotHint: "L'ancienne clé signe la nouvelle ({n}). Envoyez le résultat aux membres : leur page remplacera votre clé sans nouveau scan.", rotInTitle: "Remplacement de clé reçu", rotIn: "{old} remplace sa clé ; l'annonce est signée par son ancienne clé.", rotUnknown: "Remplacement signé par une clé que vous ne connaissez pas.", rotBad: "Remplacement invalide.", rotDone: "Clé remplacée.", oldFp: "Ancienne empreinte", newFp: "Nouvelle empreinte", email: "Courriel", emailTitle: "Courriel de {n}", emailPh: "nom@exemple.ca", emailBad: "Adresse de courriel invalide.", mail: "Ouvrir dans mon courriel", noEmail: "Aucun destinataire coché n'a de courriel (onglet Famille).", mailSubject: "Message — Clés de famille", mailLong: "Message long : certains logiciels de courriel le tronquent ; collez le texte au besoin.", print: "Imprimer", prPub: "Clé publique", prPriv: "Clé privée chiffrée", prFam: "Secret de famille « {n} »", prFor: "Pour", prFrom: "De", prDate: "Imprimé le", prPubNote: "Clé publique : aucun secret sur cette feuille. Scannée depuis le papier, elle arrive « différée » ; comparez l'empreinte de vive voix.", prPrivNote: "Clé privée chiffrée par mot de passe. Sans le mot de passe, cette feuille ne sert à rien ; avec lui, elle est l'identité entière. À ranger en lieu sûr, loin du mot de passe.", prFamNote: "Chiffré avec la clé publique de {to} et signé par {from}. Illisible sans la clé privée de {to}.", noFamWords: "Sans secret de famille, pas de mot de famille ni de mot par personne (onglet Famille).",
+    me: "moi", pairLocked: "Les mots de paire se calculent avec votre clé privée.", wordsLocked: "Les secrets de famille et les mots de paire se lisent avec votre clé privée.", lock: "Verrouiller", lockedNow: "Clés verrouillées.", lockedIdle: "Clés verrouillées après 5 minutes sans activité.", dlHtml: "Télécharger cette page (HTML)", dlHint: "La page tient dans un seul fichier : téléchargée, elle marche hors ligne et se donne à un membre de la famille.", dlDone: "« {f} » est téléchargé. Comparez cette empreinte entre membres pour vous assurer d'avoir le même fichier.", dlLocal: "Page ouverte depuis un fichier : c'est ce fichier-là qu'il faut copier.", say: "on dit", reply: "on répond", fixed: "ne change pas", histTitle: "Mots d'une autre date", histHint: "Pour valider après coup un mot entendu : choisissez la date et l'heure (heure de cet appareil). Le créneau de 5 minutes correspondant s'affiche en UTC.", histShow: "Afficher", histNeed: "Choisissez une date et une heure.", baseWord: "Mots de base", baseHint: "Tirés du secret de famille seul : ils ne changent jamais, pour être sus par cœur quand on n'a pas l'appareil. Leur mot de contrainte non plus. Un mot fixe s'use : entendu une fois par un tiers, il ne prouve plus rien. Préférer les mots tournants dès qu'on a l'appareil.", duress: "contrainte", duressHint: "Le mot de contrainte se dit À LA PLACE de son mot, que l'on demande ou que l'on réponde : il signifie « on me force ». Celui qui l'entend fait comme si de rien n'était, et agit.", chal: "Défier en personne", chalTitle: "Défi en personne", chalHint: "Faites scanner ce QR par la personne. Son appareil affiche une réponse signée : scannez-la. Le défi vaut 3 minutes.", chalScan: "Scanner la réponse", respTitle: "Réponse au défi", respHint: "Montrez ce QR à la personne qui vous défie.", chalOk: "Identité prouvée : {n} détient sa clé privée, à l'instant.", chalUnknown: "Réponse valide, mais d'une clé INCONNUE.", chalBad: "Réponse invalide, ou réponse à un autre défi.", chalLate: "Réponse valide mais tardive : recommencez le défi.", rot: "Annoncer un remplacement de clé", rotTitle: "Remplacement de clé", rotOld: "Ancienne identité, celle que les membres connaissent", rotHint: "L'ancienne clé signe la nouvelle ({n}). Envoyez le résultat aux membres : leur page remplacera votre clé sans nouveau scan.", rotInTitle: "Remplacement de clé reçu", rotIn: "{old} remplace sa clé ; l'annonce est signée par son ancienne clé.", rotUnknown: "Remplacement signé par une clé que vous ne connaissez pas.", rotBad: "Remplacement invalide.", rotDone: "Clé remplacée.", oldFp: "Ancienne empreinte", newFp: "Nouvelle empreinte", email: "Courriel", emailTitle: "Courriel de {n}", emailPh: "nom@exemple.ca", emailBad: "Adresse de courriel invalide.", mail: "Ouvrir dans mon courriel", noEmail: "Aucun destinataire coché n'a de courriel (onglet Famille).", mailSubject: "Message — Clés de famille", mailLong: "Message long : certains logiciels de courriel le tronquent ; collez le texte au besoin.", print: "Imprimer", prPub: "Clé publique", prPriv: "Clé privée chiffrée", prFam: "Secret de famille « {n} »", prFor: "Pour", prFrom: "De", prDate: "Imprimé le", prPubNote: "Clé publique : aucun secret sur cette feuille. Scannée depuis le papier, elle arrive « différée » ; comparez l'empreinte de vive voix.", prPrivNote: "Clé privée chiffrée par mot de passe. Sans le mot de passe, cette feuille ne sert à rien ; avec lui, elle est l'identité entière. À ranger en lieu sûr, loin du mot de passe.", prFamNote: "Chiffré avec la clé publique de {to} et signé par {from}. Illisible sans la clé privée de {to}.", noFamWords: "Sans secret de famille, pas de mot de famille ni de mot par personne (onglet Famille).",
     wordsHint: "Un mot dure 5 minutes, à l'heure UTC. Chaque ligne donne deux mots : celui qui demande dit le premier, l'autre répond le second, et chacun vérifie l'autre. Les mots de famille et de personne sont connus de tous ceux qui ont le secret de famille ; ceux d'une paire, de deux personnes seulement : ce sont eux qui prouvent une personne. L'horloge de l'appareil doit être juste.",
     with: "avec", bak: "Sauvegarde JSON", bakHint: "Rien de sensible n'y est en clair : les identités sont chiffrées par leur mot de passe ; les membres et les secrets de famille, avec vos propres clés publiques. Pour restaurer, il faut donc le mot de passe d'une identité.", bakLocked: "Identités importées ; le reste de la sauvegarde attend le mot de passe.",
     bakExport: "Exporter en JSON", bakImport: "Importer un JSON", bakDone: "Sauvegarde fusionnée : {i} identité(s), {c} membre(s), {f} secret(s) ajoutés.",
@@ -55,13 +55,13 @@ const T = {
     about: "À propos", abVersion: "Version", abFormat: "Format d'échange", abStore: "Stockage", abStoreV: "localStorage de ce navigateur, pour cette adresse seulement", abAlgo: "Algorithmes",
     abAlgoV: "Ed25519 (signature) · X25519 + HKDF-SHA256 + AES-256-GCM (chiffrement) · PBKDF2-SHA256 600 000 tours (mot de passe) · HMAC-SHA256 (mots) · BLS12-381 (balise drand)", abWords: "Liste de mots",
     abWordsV: "{n} mots français, sans les mots grossiers (≈ 12,9 bits par mot)", abNet: "Réseau", abNetV: "aucun appel, sauf pour obtenir la balise drand quand elle est cochée",
-    noCam: "Caméra indisponible ici. Utilisez « Image d'un QR » ou « Coller un texte ».", scanTitle: "Scanner un QR", noQrInImage: "Aucun QR lisible dans cette image.",
+    noCam: "Caméra indisponible ici : collez, déposez ou choisissez un fichier.", scanTitle: "Scanner un QR", noQrInImage: "Aucun QR lisible dans cette image.",
     lang: "English",
   },
   en: {
     eyebrow: "Sign · encrypt · recognise each other", title: "Family keys", who: "Active identity", none: "none",
     tabId: "Identity", tabFam: "Family", tabMsg: "Messages", tabMots: "Words", tabBak: "Backup",
-    importLbl: "Import", scan: "Scan a QR", image: "QR image", paste: "Paste text",
+    importLbl: "Import", importZone: "paste (Ctrl+V), drop or click: QR, image, text", importTitle: "Import a key, a message, a secret", importCam: "Camera: show a QR", importPaste: "Or paste a text or an image here (Ctrl+V)", pickFile: "Choose a file",
     pasteTitle: "Paste a key, a message or a secret", pastePh: "FC1:… or JSON", ok: "OK", cancel: "Cancel", close: "Close",
     copy: "Copy", copyJson: "Copy JSON", copied: "Copied.", add: "Add", update: "Update", remove: "Remove", del: "Delete", save: "Save",
     noSupport: "This browser cannot do Ed25519 / X25519 (WebCrypto). A browser from 2025 or later is required.",
@@ -102,7 +102,7 @@ const T = {
     stMis: "Signed for ANOTHER recipient: forwarded message.", stTs: "Timestamped by the author: {d}.", stNoTs: "No timestamp.",
     stBc: "drand beacon, round {r} ({d}).", bcVerify: "Verify the beacon", bcOk: "Beacon confirmed with drand: written no earlier than {d}.", bcOkLocal: "Beacon confirmed, drand signature verified here: written no earlier than {d}.", bcBad: "FALSE BEACON: the signature does not match the round.", bcOff: "Beacon in an old format: cannot be verified offline.",
     slot: "UTC slot", changesIn: "Changes in", prev: "previous", famWord: "Family words", personWords: "Each person's words", pairWords: "Each pair's words",
-    me: "me", pairLocked: "Pair words are computed with your private key.", wordsLocked: "Family secrets and pair words are read with your private key.", lock: "Lock", lockedNow: "Keys locked.", lockedIdle: "Keys locked after 5 minutes without activity.", say: "say", reply: "answer", fixed: "never changes", baseWord: "Base words", baseHint: "Derived from the family secret alone: they never change, so they can be known by heart when the device is not at hand. Neither does their duress word. A fixed word wears out: once overheard by a third party it proves nothing. Prefer the rotating words whenever the device is available.", duress: "duress", duressHint: "The duress word is said INSTEAD of your word, whether asking or answering: it means “I am being forced”. Whoever hears it carries on as if nothing happened, and acts.", chal: "Challenge in person", chalTitle: "Challenge in person", chalHint: "Have the person scan this QR. Their device shows a signed answer: scan it. The challenge lasts 3 minutes.", chalScan: "Scan the answer", respTitle: "Answer to the challenge", respHint: "Show this QR to the person challenging you.", chalOk: "Identity proven: {n} holds their private key, right now.", chalUnknown: "Valid answer, but from an UNKNOWN key.", chalBad: "Invalid answer, or an answer to another challenge.", chalLate: "Valid answer but late: start the challenge again.", rot: "Announce a key replacement", rotTitle: "Key replacement", rotOld: "Old identity, the one members know", rotHint: "The old key signs the new one ({n}). Send the result to members: their page will replace your key without a new scan.", rotInTitle: "Key replacement received", rotIn: "{old} is replacing their key; the announcement is signed by their old key.", rotUnknown: "Replacement signed by a key you do not know.", rotBad: "Invalid replacement.", rotDone: "Key replaced.", oldFp: "Old fingerprint", newFp: "New fingerprint", email: "Email", emailTitle: "Email of {n}", emailPh: "name@example.ca", emailBad: "Invalid email address.", mail: "Open in my email", noEmail: "No ticked recipient has an email (Family tab).", mailSubject: "Message — Family keys", mailLong: "Long message: some email programs truncate it; paste the text if needed.", print: "Print", prPub: "Public key", prPriv: "Encrypted private key", prFam: "Family secret “{n}”", prFor: "For", prFrom: "From", prDate: "Printed", prPubNote: "Public key: no secret on this sheet. Scanned from paper it arrives as “deferred”; compare the fingerprint out loud.", prPrivNote: "Private key encrypted with a password. Without the password this sheet is useless; with it, it is the whole identity. Store it safely, away from the password.", prFamNote: "Encrypted with the public key of {to} and signed by {from}. Unreadable without the private key of {to}.", noFamWords: "Without a family secret there is no family word and no per-person word (Family tab).",
+    me: "me", pairLocked: "Pair words are computed with your private key.", wordsLocked: "Family secrets and pair words are read with your private key.", lock: "Lock", lockedNow: "Keys locked.", lockedIdle: "Keys locked after 5 minutes without activity.", dlHtml: "Download this page (HTML)", dlHint: "The page is a single file: once downloaded it works offline and can be handed to a family member.", dlDone: "“{f}” is downloaded. Compare this fingerprint between members to make sure you have the same file.", dlLocal: "Page opened from a file: that file is the one to copy.", say: "say", reply: "answer", fixed: "never changes", histTitle: "Words of another date", histHint: "To check afterwards a word you heard: choose the date and time (this device's time). The matching 5-minute slot is shown in UTC.", histShow: "Show", histNeed: "Choose a date and a time.", baseWord: "Base words", baseHint: "Derived from the family secret alone: they never change, so they can be known by heart when the device is not at hand. Neither does their duress word. A fixed word wears out: once overheard by a third party it proves nothing. Prefer the rotating words whenever the device is available.", duress: "duress", duressHint: "The duress word is said INSTEAD of your word, whether asking or answering: it means “I am being forced”. Whoever hears it carries on as if nothing happened, and acts.", chal: "Challenge in person", chalTitle: "Challenge in person", chalHint: "Have the person scan this QR. Their device shows a signed answer: scan it. The challenge lasts 3 minutes.", chalScan: "Scan the answer", respTitle: "Answer to the challenge", respHint: "Show this QR to the person challenging you.", chalOk: "Identity proven: {n} holds their private key, right now.", chalUnknown: "Valid answer, but from an UNKNOWN key.", chalBad: "Invalid answer, or an answer to another challenge.", chalLate: "Valid answer but late: start the challenge again.", rot: "Announce a key replacement", rotTitle: "Key replacement", rotOld: "Old identity, the one members know", rotHint: "The old key signs the new one ({n}). Send the result to members: their page will replace your key without a new scan.", rotInTitle: "Key replacement received", rotIn: "{old} is replacing their key; the announcement is signed by their old key.", rotUnknown: "Replacement signed by a key you do not know.", rotBad: "Invalid replacement.", rotDone: "Key replaced.", oldFp: "Old fingerprint", newFp: "New fingerprint", email: "Email", emailTitle: "Email of {n}", emailPh: "name@example.ca", emailBad: "Invalid email address.", mail: "Open in my email", noEmail: "No ticked recipient has an email (Family tab).", mailSubject: "Message — Family keys", mailLong: "Long message: some email programs truncate it; paste the text if needed.", print: "Print", prPub: "Public key", prPriv: "Encrypted private key", prFam: "Family secret “{n}”", prFor: "For", prFrom: "From", prDate: "Printed", prPubNote: "Public key: no secret on this sheet. Scanned from paper it arrives as “deferred”; compare the fingerprint out loud.", prPrivNote: "Private key encrypted with a password. Without the password this sheet is useless; with it, it is the whole identity. Store it safely, away from the password.", prFamNote: "Encrypted with the public key of {to} and signed by {from}. Unreadable without the private key of {to}.", noFamWords: "Without a family secret there is no family word and no per-person word (Family tab).",
     wordsHint: "A word lasts 5 minutes, on UTC time. Each row gives two words: whoever asks says the first, the other answers with the second, and each checks the other. Family and person words are known to everyone holding the family secret; a pair's words to two people only: they are the ones that prove a person. The device clock must be right.",
     with: "with", bak: "JSON backup", bakHint: "Nothing sensitive is in the clear: identities are encrypted with their password; members and family secrets with your own public keys. Restoring therefore needs the password of one identity.", bakLocked: "Identities imported; the rest of the backup is waiting for the password.",
     bakExport: "Export to JSON", bakImport: "Import a JSON", bakDone: "Backup merged: {i} identity(ies), {c} member(s), {f} secret(s) added.",
@@ -110,7 +110,7 @@ const T = {
     about: "About", abVersion: "Version", abFormat: "Exchange format", abStore: "Storage", abStoreV: "this browser's localStorage, for this address only", abAlgo: "Algorithms",
     abAlgoV: "Ed25519 (signature) · X25519 + HKDF-SHA256 + AES-256-GCM (encryption) · PBKDF2-SHA256 600,000 rounds (password) · HMAC-SHA256 (words) · BLS12-381 (drand beacon)", abWords: "Word list",
     abWordsV: "{n} French words, rude words removed (≈ 12.9 bits per word)", abNet: "Network", abNetV: "no calls, except to fetch the drand beacon when it is ticked",
-    noCam: "Camera unavailable here. Use “QR image” or “Paste text”.", scanTitle: "Scan a QR", noQrInImage: "No readable QR in this image.",
+    noCam: "Camera unavailable here: paste, drop or choose a file.", scanTitle: "Scan a QR", noQrInImage: "No readable QR in this image.",
     lang: "Français",
   },
 };
@@ -130,7 +130,7 @@ function loadStore() { try { return migrate(JSON.parse(localStorage.getItem(STOR
 const S = {
   d: loadStore(), tab: "id", storeOk: true, supported: true,
   keys: new Map(), pairs: new Map(), fps: new Map(), famSecrets: new Map(),
-  compose: { body: "", to: [], self: true, sign: true, enc: true, ts: true, bc: false }, out: null, read: null, words: null, chal: null, chalModal: null,
+  compose: { body: "", to: [], self: true, sign: true, enc: true, ts: true, bc: false }, out: null, read: null, words: null, chal: null, chalModal: null, importClose: null, wAt: "", wordsAt: null,
 };
 function save() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(S.d)); S.storeOk = true; }
@@ -252,19 +252,45 @@ function hydrate(root) {
   });
 }
 
-async function scanQR() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast(t("noCam"), "bad"); return null; }
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }); }
-  catch (e) { toast(t("noCam"), "bad"); return null; }
-  let detector = null;
-  try { if ("BarcodeDetector" in window) detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { detector = null; }
-  let running = true;
+/** Fichier depose, colle ou choisi -> chaine a importer. Image : on y lit un QR ; autre : son texte. */
+async function fileToString(file) {
+  if (file.type.startsWith("image/")) {
+    let s = null; try { s = await qrFromImage(file); } catch (e) { s = null; }
+    if (!s) toast(t("noQrInImage"), "bad");
+    return s;
+  }
+  return (await file.text()).trim() || null;
+}
+/** Ce que porte un collage ou un depot : un fichier (image d'abord), sinon du texte. */
+function carried(dt) {
+  if (!dt) return {};
+  const file = Array.from(dt.files || []).find((x) => x.type.startsWith("image/")) || (dt.files && dt.files[0]) || null;
+  return { file, text: file ? "" : (dt.getData("text") || "").trim() };
+}
+/**
+ * Fenetre d'import : camera ouverte sur un QR, champ ou coller texte ou image, bouton de selection de fichier.
+ * Rend la chaine lue, ou null.
+ */
+function openImport() {
+  let running = true, stream = null;
   const m = openModal({
-    title: t("scanTitle"), html: "<video playsinline muted></video>", buttons: [{ label: t("cancel") }],
-    onClose: () => { running = false; stream.getTracks().forEach((x) => x.stop()); },
-    onOpen: (root, close) => {
-      const video = $("video", root), canvas = document.createElement("canvas");
+    title: t("importTitle"),
+    html: '<div class="lbl">' + esc(t("importCam")) + '</div><video playsinline muted id="mCam" style="margin:6px 0 4px"></video><p class="hint" id="mCamNote"></p>' +
+      field(t("importPaste"), '<textarea class="str" id="mPaste" placeholder="' + esc(t("pastePh")) + '"></textarea>'),
+    buttons: [{ label: t("close") },
+      { label: t("pickFile"), act: async () => { const f = await pickFile("image/*,application/json,.json,.txt"); const v = f ? await fileToString(f) : null; return v || false; } },
+      { label: t("ok"), kind: "solid", act: (r) => $("#mPaste", r).value.trim() || false }],
+    onClose: () => { running = false; S.importClose = null; if (stream) stream.getTracks().forEach((x) => x.stop()); },
+    onOpen: async (root, close) => {
+      S.importClose = close;
+      const video = $("#mCam", root), note = $("#mCamNote", root), off = () => { video.style.display = "none"; note.textContent = t("noCam"); };
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return off();
+      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }); }
+      catch (e) { return off(); }
+      if (!running) { stream.getTracks().forEach((x) => x.stop()); return; }
+      let detector = null;
+      try { if ("BarcodeDetector" in window) detector = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { detector = null; }
+      const canvas = document.createElement("canvas");
       video.srcObject = stream; video.play().catch(() => {});
       const tick = async () => {
         if (!running) return;
@@ -273,8 +299,8 @@ async function scanQR() {
           try {
             if (detector) { const r = await detector.detect(video); if (r.length) found = r[0].rawValue; }
             else {
-              const s = Math.min(1, 720 / video.videoWidth);
-              canvas.width = Math.round(video.videoWidth * s); canvas.height = Math.round(video.videoHeight * s);
+              const k = Math.min(1, 720 / video.videoWidth);
+              canvas.width = Math.round(video.videoWidth * k); canvas.height = Math.round(video.videoHeight * k);
               const c = canvas.getContext("2d", { willReadFrequently: true });
               c.drawImage(video, 0, 0, canvas.width, canvas.height);
               const r = jsQR(c.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height, { inversionAttempts: "dontInvert" });
@@ -290,6 +316,8 @@ async function scanQR() {
   });
   return m.done;
 }
+/** Une chaine arrive (collage, depot) : elle ferme la fenetre d'import si elle est ouverte, sinon elle s'importe. */
+function deliver(str) { if (!str) return; if (S.importClose) S.importClose(str); else incoming(str); }
 async function qrFromImage(file) {
   const bmp = await createImageBitmap(file);
   const s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
@@ -608,8 +636,9 @@ async function viewMsg() {
   return h + panel(t("read"), r);
 }
 
-async function computeWords() {
-  const slot = FC.slotOf(), me = activeId(), w = { slot, fams: [], pairs: [], locked: false };
+/** Tous les mots d'un creneau donne (le courant, ou n'importe quelle date passee ou future). */
+async function wordsFor(slot) {
+  const me = activeId(), w = { slot, fams: [], pairs: [], locked: false };
   for (const f of S.d.fams) {
     const secret = await famSecret(f, false);
     if (!secret) { w.locked = true; continue; }
@@ -618,7 +647,7 @@ async function computeWords() {
     for (const c of S.d.contacts) people.push({ n: c.n, ed: c.ed });
     for (const p of people) { p.w = await FC.personWord(secret, p.ed, slot); p.prev = await FC.personWord(secret, p.ed, slot - 1); p.alt = await FC.personDuress(secret, p.ed, slot); }
     w.fams.push({ n: f.n, w: await FC.familyWord(secret, slot), prev: await FC.familyWord(secret, slot - 1), alt: await FC.familyDuress(secret, slot), people,
-      base: { w: await FC.familyBase(secret), alt: await FC.familyBaseDuress(secret) } });
+      base: { w: await FC.familyBase(secret), alt: await FC.familyBaseDuress(secret), fixed: true } });
   }
   if (me && S.d.contacts.length) {
     const keys = S.keys.get(me.ed);
@@ -629,22 +658,22 @@ async function computeWords() {
       w.pairs.push({ n: c.n, w: await FC.pairWord(S.pairs.get(k), slot), prev: await FC.pairWord(S.pairs.get(k), slot - 1), alt: await FC.pairDuress(S.pairs.get(k), slot) });
     }
   }
-  S.words = w;
+  return w;
 }
+async function computeWords() { S.words = await wordsFor(FC.slotOf()); }
+/** Une ligne : a gauche les deux mots normaux (verts), a droite le mot de contrainte (rouge). */
 function wordRow(label, x, lead) {
-  const [say, reply] = x.w.split(" "), part = (k, w) => '<div><div class="lbl">' + esc(t(k)) + '</div><div class="word__w">' + esc(w) + "</div></div>";
-  return '<div class="word' + (lead ? " word--lead" : "") + '"><div><div class="lbl word__who">' + esc(label) + '</div><div class="word__pair">' + part("say", say) + part("reply", reply) +
-    '</div><div class="word__alt">' + esc(t("duress")) + " : " + esc(x.alt) + '</div></div><div class="word__prev">' + (x.prev ? esc(t("prev")) + "<br>" + esc(x.prev.replace(" ", " → ")) : esc(t("fixed"))) + "</div></div>";
+  const [say, reply] = x.w.split(" "), part = (k, w, cls) => '<div><div class="lbl">' + esc(t(k)) + '</div><div class="word__w' + cls + '">' + esc(w) + "</div></div>";
+  const foot = x.fixed ? t("fixed") : x.prev ? t("prev") + " : " + x.prev.replace(" ", " → ") : "";
+  return '<div class="word' + (lead ? " word--lead" : "") + '"><div class="lbl word__who">' + esc(label) + '</div><div class="word__line"><div class="word__pair">' +
+    part("say", say, "") + part("reply", reply, "") + '</div><div class="word__duress">' + part("duress", x.alt, " word__w--alt") + "</div></div>" +
+    (foot ? '<div class="word__prev">' + esc(foot) + "</div>" : "") + "</div>";
 }
-async function viewMots() {
-  await computeWords();
-  const w = S.words, me = activeId();
-  let h = '<section class="panel"><div class="panel__body"><div class="clock"><span><span class="lbl">' + esc(t("slot")) + '</span> <span class="mono" id="slotAt"></span></span>' +
-    '<span><span class="lbl">' + esc(t("changesIn")) + '</span> <b id="slotLeft"></b></span></div><div class="meter"><i id="slotBar"></i></div></div></section>';
-  if (w.locked && me) h += panel(t("unlock"), '<p class="empty">' + esc(t("wordsLocked")) + '</p><div class="row" style="margin-top:10px"><button class="btn btn--solid" data-act="unlockPairs">' + esc(t("unlock")) + "</button></div>");
-  if (!S.d.fams.length) h += panel(t("famWord"), '<p class="empty">' + esc(t("noFamWords")) + "</p>");
+/** Panneaux de mots d'un creneau. `base` : montrer aussi les mots fixes. */
+function wordsHTML(w, base) {
+  const me = activeId(); let h = "";
   for (const f of w.fams) {
-    h += panel(t("baseWord") + " — " + f.n, wordRow(f.n, f.base, true) + '<p class="hint">' + esc(t("baseHint")) + "</p>");
+    if (base) h += panel(t("baseWord") + " — " + f.n, wordRow(f.n, f.base, true) + '<p class="hint">' + esc(t("baseHint")) + "</p>");
     h += panel(t("famWord") + " — " + f.n, wordRow(f.n, f, true));
     if (f.people.length) h += panel(t("personWords") + " — " + f.n, f.people.map((p) => wordRow(p.n, p)).join(""), f.people.length);
   }
@@ -653,10 +682,25 @@ async function viewMots() {
   else if (!S.d.contacts.length) pb = '<p class="empty">' + esc(t("needContact")) + "</p>";
   else if (!w.pairs.length) pb = '<p class="empty">' + esc(t("pairLocked")) + "</p>";
   else pb = w.pairs.map((p) => wordRow(me.n + " " + t("with") + " " + p.n, p)).join("");
-  h += panel(t("pairWords"), pb, w.pairs.length || null);
-  return h + '<p class="hint">' + esc(t("wordsHint")) + '</p><p class="hint">' + esc(t("duressHint")) + "</p>";
+  return h + panel(t("pairWords"), pb, w.pairs.length || null);
 }
-function tickWords() {
+async function viewMots() {
+  await computeWords();
+  const w = S.words, me = activeId();
+  let h = '<section class="panel"><div class="panel__body"><div class="clock"><span><span class="lbl">' + esc(t("slot")) + '</span> <span class="mono" id="slotAt"></span></span>' +
+    '<span><span class="lbl">' + esc(t("changesIn")) + '</span> <b id="slotLeft"></b></span></div><div class="meter"><i id="slotBar"></i></div></div></section>';
+  if (w.locked && me) h += panel(t("unlock"), '<p class="empty">' + esc(t("wordsLocked")) + '</p><div class="row" style="margin-top:10px"><button class="btn btn--solid" data-act="unlockPairs">' + esc(t("unlock")) + "</button></div>");
+  if (!S.d.fams.length) h += panel(t("famWord"), '<p class="empty">' + esc(t("noFamWords")) + "</p>");
+  h += wordsHTML(w, true) + '<p class="hint">' + esc(t("wordsHint")) + '</p><p class="hint">' + esc(t("duressHint")) + "</p>";
+  // Mots d'une autre date : pour valider apres coup un mot entendu. Replie par defaut.
+  const wa = S.wordsAt;
+  h += '<details class="panel" id="histo"' + (wa ? " open" : "") + '><summary class="panel__head"><h2>' + esc(t("histTitle")) + '</h2></summary><div class="panel__body"><p class="hint">' + esc(t("histHint")) +
+    '</p><div class="row"><input type="datetime-local" id="wAt" value="' + esc(S.wAt || "") + '" style="max-width:17rem"><button class="btn" data-act="histShow">' + esc(t("histShow")) + "</button>" +
+    (wa ? '<button class="btn" data-act="histClear">' + esc(t("clear")) + "</button>" : "") + "</div>" +
+    (wa ? '<p class="mono" style="margin:14px 0 10px">' + esc(t("slot")) + " " + esc(fmt(wa.slot * FC.SLOT_SECONDS)) + " → " + esc(fmt((wa.slot + 1) * FC.SLOT_SECONDS)) + '</p><div class="stack">' + wordsHTML(wa, false) + "</div>" : "") +
+    "</div></details>";
+  return h;
+}function tickWords() {
   const el = $("#slotLeft"); if (!el) return;
   const now = Date.now() / 1000, left = FC.SLOT_SECONDS - (now % FC.SLOT_SECONDS), slot = FC.slotOf();
   if (S.words && S.words.slot !== slot) { render(); return; }
@@ -671,7 +715,8 @@ async function viewBak() {
     S.d.ids.length + " · " + S.d.contacts.length + " · " + S.d.fams.length);
   const kv = [[t("abVersion"), APP_VERSION + " (" + APP_BUILD + ")"], [t("abFormat"), FC.PREFIX.replace(":", "") + " / schema " + SCHEMA], [t("abStore"), t("abStoreV")],
     [t("abAlgo"), t("abAlgoV")], [t("abWords"), t("abWordsV", { n: FC.wordCount() })], [t("abNet"), t("abNetV")]];
-  return h + panel(t("about"), '<dl class="kv">' + kv.map((r) => "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("") + "</dl>");
+  return h + panel(t("about"), '<dl class="kv">' + kv.map((r) => "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("") + "</dl>" +
+    '<p class="hint">' + esc(t("dlHint")) + '</p><div class="row"><button class="btn" data-act="dlHtml">' + esc(t("dlHtml")) + "</button></div>");
 }
 
 const VIEWS = { id: viewId, fam: viewFam, msg: viewMsg, mots: viewMots, bak: viewBak };
@@ -680,15 +725,15 @@ let renderSeq = 0;
 async function render() {
   const seq = ++renderSeq;
   readCompose(); // ne jamais perdre un message en cours de saisie
+  if ($("#wAt")) S.wAt = $("#wAt").value;
   document.documentElement.lang = lang();
   document.title = t("title");
   $("#eyebrow").textContent = t("eyebrow"); $("#title").textContent = t("title");
   $("#whoLbl").textContent = t("who"); const me = activeId(); $("#whoName").textContent = me ? me.n : t("none");
   $("#ver").textContent = "v" + APP_VERSION + " · " + APP_BUILD; $("#langBtn").textContent = t("lang");
   $("#banner").innerHTML = (S.supported ? "" : '<div class="banner">' + esc(t("noSupport")) + "</div>") + (S.storeOk ? "" : '<div class="banner">' + esc(t("noStore")) + "</div>");
-  $("#bar").innerHTML = '<span class="lbl">' + esc(t("importLbl")) + '</span><button class="btn btn--sm btn--solid" data-act="scan">' + esc(t("scan")) +
-    '</button><button class="btn btn--sm" data-act="image">' + esc(t("image")) + '</button><button class="btn btn--sm" data-act="paste">' + esc(t("paste")) + "</button>" +
-    (S.d.ids.length ? '<button class="btn btn--sm" data-act="lock" style="margin-left:auto">' + esc(t("lock")) + "</button>" : "");
+  $("#bar").innerHTML = '<div class="drop" id="drop" data-act="import" role="button" tabindex="0"><b>' + esc(t("importLbl")) + "</b> " + esc(t("importZone")) + "</div>" +
+    (S.d.ids.length ? '<button class="btn btn--sm" data-act="lock">' + esc(t("lock")) + "</button>" : "");
   $("#tabs").innerHTML = TABS.map((x) => '<button class="tab" role="tab" data-act="tab" data-tab="' + x[0] + '" aria-selected="' + (S.tab === x[0]) + '">' + esc(t(x[1])) + "</button>").join("");
   const html = await VIEWS[S.tab]();
   if (seq !== renderSeq) return;
@@ -727,19 +772,7 @@ const ACT = {
     await copyText(JSON.stringify(FC.decode($(".str", el.closest(".share")).value), null, 2)); toast(t("copied"));
   },
   async bakCopy() { const o = await backupObject(); if (!o) return; await copyText(JSON.stringify(o, null, 2)); toast(t("copied")); },
-  async scan() { const s = await scanQR(); if (s) incoming(s); },
-  async image() {
-    const f = await pickFile("image/*"); if (!f) return;
-    let s = null; try { s = await qrFromImage(f); } catch (e) { s = null; }
-    if (s) incoming(s); else toast(t("noQrInImage"), "bad");
-  },
-  async paste() {
-    const s = await openModal({
-      title: t("pasteTitle"), html: '<textarea class="str" id="mPaste" placeholder="' + esc(t("pastePh")) + '"></textarea>',
-      buttons: [{ label: t("cancel") }, { label: t("ok"), kind: "solid", act: (r) => $("#mPaste", r).value }],
-    }).done;
-    if (s && s.trim()) incoming(s);
-  },
+  async import() { const s = await openImport(); if (s) incoming(s); },
   async createId() {
     const n = $("#nName").value.trim(), pw = $("#nPw").value, pw2 = $("#nPw2").value;
     if (!n) return toast(t("needName"), "bad");
@@ -756,7 +789,7 @@ const ACT = {
     S.chal = FC.newChallenge();
     S.chalModal = openModal({
       title: t("chalTitle"), html: '<p class="hint">' + esc(t("chalHint")) + "</p>" + shareHTML(FC.encode(S.chal)),
-      buttons: [{ label: t("close") }, { label: t("chalScan"), kind: "solid", act: async () => { const s = await scanQR(); if (s) incoming(s); return false; } }],
+      buttons: [{ label: t("close") }, { label: t("chalScan"), kind: "solid", act: async () => { const s = await openImport(); if (s) incoming(s); return false; } }],
     });
   },
   async setEmail(el) {
@@ -889,6 +922,12 @@ const ACT = {
     render();
   },
   clearRead() { readCompose(); S.read = null; render(); },
+  async histShow() {
+    const v = $("#wAt").value, d = v ? new Date(v) : null;
+    if (!d || isNaN(d)) return toast(t("histNeed"), "bad");
+    S.wAt = v; S.wordsAt = await wordsFor(FC.slotOf(Math.floor(d.getTime() / 1000))); render();
+  },
+  histClear() { S.wordsAt = null; S.wAt = ""; render(); },
   async unlockPairs() { if (await getKeys(activeId())) render(); },
   async bakExport() {
     const o = await backupObject(); if (!o) return;
@@ -896,6 +935,18 @@ const ACT = {
     a.href = URL.createObjectURL(new Blob([JSON.stringify(o, null, 2)], { type: "application/json" }));
     a.download = "famille-cles-" + fmtDay(FC.now()) + ".json";
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  },
+  /** Telecharge la page elle-meme, octet pour octet, et affiche son SHA-256 a comparer entre membres. */
+  async dlHtml() {
+    let buf;
+    try { const r = await fetch(location.href.split("#")[0], { cache: "no-store" }); if (!r.ok) throw new Error("http"); buf = await r.arrayBuffer(); }
+    catch (e) { return toast(t("dlLocal"), "warn"); }
+    const sha = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", buf))).map((x) => x.toString(16).padStart(2, "0")).join("");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([buf], { type: "text/html" }));
+    a.download = "famille-cles-" + APP_VERSION + ".html";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    openModal({ title: t("dlHtml"), html: "<p>" + esc(t("dlDone", { f: a.download })) + '</p><dl class="kv"><dt>SHA-256</dt><dd class="mono">' + esc(sha) + "</dd></dl>" });
   },
   async bakImport() { const f = await pickFile("application/json,.json"); if (f) incoming(await f.text()); },
   async wipe() {
@@ -914,6 +965,23 @@ document.addEventListener("click", (e) => {
   if (S.supported) await sealLegacy();
   save();
   await render();
+  // Collage n'importe ou dans la page (hors champ de saisie) : image d'un QR ou texte.
+  document.addEventListener("paste", async (e) => {
+    // le champ de la fenetre d'import compte comme « hors champ » : y coller importe tout de suite
+    const inField = e.target.closest && e.target.closest("input,textarea,select") && e.target.id !== "mPaste", c = carried(e.clipboardData);
+    if (c.file) { e.preventDefault(); deliver(await fileToString(c.file)); }
+    else if (!inField && c.text) { e.preventDefault(); deliver(c.text); }
+  });
+  // Depot sur la zone pointillee (ou n'importe ou dans la fenetre d'import).
+  const overDrop = (e) => e.target.closest && (e.target.closest("#drop") || (S.importClose && e.target.closest(".veil")));
+  document.addEventListener("dragover", (e) => { const z = overDrop(e); if (z) { e.preventDefault(); if (z.id === "drop") z.classList.add("drop--over"); } });
+  document.addEventListener("dragleave", (e) => { const z = e.target.closest && e.target.closest("#drop"); if (z) z.classList.remove("drop--over"); });
+  document.addEventListener("drop", async (e) => {
+    if (!overDrop(e)) return;
+    e.preventDefault(); const z = $("#drop"); if (z) z.classList.remove("drop--over");
+    const c = carried(e.dataTransfer); deliver(c.file ? await fileToString(c.file) : c.text);
+  });
+  document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.id === "drop") { e.preventDefault(); ACT.import(); } });
   for (const ev of ["pointerdown", "keydown"]) document.addEventListener(ev, () => { lastActive = Date.now(); }, true);
   setInterval(() => { if (Date.now() - lastActive > LOCK_AFTER) lockNow("lockedIdle"); tickWords(); }, 1000);
 })();
