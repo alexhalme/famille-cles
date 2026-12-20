@@ -11,6 +11,8 @@ stockage 1, génération des mots 1. Les essais numérotés 1.0.0 à 1.8.0 reste
 - Secret de famille et carnet des membres scellés avec ses propres clés publiques.
 - Mots du moment (famille, personne, paire), mots de base, mot de contrainte ; mots d'une autre
   date et recherche inverse ; liste de 7 277 mots faciles à dicter.
+- « Vérifier la mise à jour » : compare cette page à celle en ligne et prévient si la nouvelle
+  version change les mots.
 - Génération des mots : affichée dans l'onglet Mots et jointe à chaque clé partagée ; un membre
   à une autre génération est signalé à la réception de sa clé, dans la liste des membres et dans
   l'onglet Mots.

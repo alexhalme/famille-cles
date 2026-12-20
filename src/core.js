@@ -164,7 +164,8 @@ const FC = (() => {
   /** Ma carte signee, plus d'autres cles publiques dont JE me porte garant par ma signature. */
   async function makeBundle(identity, keys, contacts, at) {
     const from = await makeCard(identity, keys, at);
-    const list = contacts.map((c) => ({ n: c.n, ts: c.ts, ed: c.ed, x: c.x }));
+    // wg (generation des mots connue de ce membre) est hors signature, comme sur la carte
+    const list = contacts.map((c) => (c.wg ? { n: c.n, ts: c.ts, ed: c.ed, x: c.x, wg: c.wg } : { n: c.n, ts: c.ts, ed: c.ed, x: c.x }));
     const sig = await subtle.sign({ name: "Ed25519" }, keys.edPriv, lotInput(from.ed, from.at, list));
     return { v: FORMAT, t: "pubs", from, list, sig: b64u(sig) };
   }

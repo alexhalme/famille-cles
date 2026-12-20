@@ -2704,7 +2704,8 @@ const FC = (() => {
   /** Ma carte signee, plus d'autres cles publiques dont JE me porte garant par ma signature. */
   async function makeBundle(identity, keys, contacts, at) {
     const from = await makeCard(identity, keys, at);
-    const list = contacts.map((c) => ({ n: c.n, ts: c.ts, ed: c.ed, x: c.x }));
+    // wg (generation des mots connue de ce membre) est hors signature, comme sur la carte
+    const list = contacts.map((c) => (c.wg ? { n: c.n, ts: c.ts, ed: c.ed, x: c.x, wg: c.wg } : { n: c.n, ts: c.ts, ed: c.ed, x: c.x }));
     const sig = await subtle.sign({ name: "Ed25519" }, keys.edPriv, lotInput(from.ed, from.at, list));
     return { v: FORMAT, t: "pubs", from, list, sig: b64u(sig) };
   }
@@ -3031,6 +3032,8 @@ const T = {
     genLbl: "génération {m}", genHint: "Génération des mots : {m}. Deux membres n'obtiennent les mêmes mots que s'ils sont à la même génération.", genChip: "mots : génération {g}",
     genWarn: "{n} utilise la génération {g} des mots, cette page la génération {m} : vos mots ne correspondront pas tant que vous n'aurez pas la même version.",
     genOff: "Mots incompatibles avec : {l}. Cette page est à la génération {m} ; ces membres doivent prendre la même version, puis repartager leur clé.",
+    updBtn: "Vérifier la mise à jour", updFail: "Impossible de joindre la page en ligne.", updSame: "Cette page est à jour (version {v}).", updNew: "Une version {v} est en ligne ; cette page est la {c}.",
+    updGen: "Attention : cette version change les mots (génération {g}, ici {m}). Toute la famille doit la prendre en même temps.", updReload: "Recharger maintenant", later: "Plus tard",
     brkTitle: "Changement à connaître",
     brkHint: "Toute la famille doit prendre cette version en même temps. Les clés, les messages et les sauvegardes restent lisibles.", brkOk: "J'ai compris",
     abWordsV: "{n} mots français, sans les mots grossiers (≈ 12,9 bits par mot)", abNet: "Réseau", abNetV: "aucun appel, sauf pour obtenir la balise drand quand elle est cochée",
@@ -3108,6 +3111,8 @@ const T = {
     genLbl: "generation {m}", genHint: "Word generation: {m}. Two members only get the same words when they are on the same generation.", genChip: "words: generation {g}",
     genWarn: "{n} uses word generation {g}, this page uses generation {m}: your words will not match until you both run the same version.",
     genOff: "Words do not match with: {l}. This page is on generation {m}; these members must take the same version, then share their key again.",
+    updBtn: "Check for an update", updFail: "The online page cannot be reached.", updSame: "This page is up to date (version {v}).", updNew: "Version {v} is online; this page is {c}.",
+    updGen: "Warning: that version changes the words (generation {g}, here {m}). The whole family must take it at the same time.", updReload: "Reload now", later: "Later",
     brkTitle: "A change you need to know",
     brkHint: "The whole family must take this version at the same time. Keys, messages and backups stay readable.", brkOk: "Understood",
     abWordsV: "{n} French words, rude words removed (≈ 12.9 bits per word)", abNet: "Network", abNetV: "no calls, except to fetch the drand beacon when it is ticked",
@@ -3120,6 +3125,8 @@ const T = {
 const STORE_KEY = "famille_cles_v1", SCHEMA = 1;
 const blank = () => ({ schema: SCHEMA, wg: FC.WORDS_GEN, active: null, ids: [], contacts: [], fams: [], lang: null });
 /** Changements cassants, annonces une fois a qui arrive d'une generation de mots anterieure. */
+// Page en ligne de reference, pour verifier la mise a jour depuis une copie ouverte en file://.
+const HOME_URL = "https://alexhalme.github.io/famille-cles/";
 // Une ligne par generation : { gen: 2, v: "0.2.0", key: "brk2" }, avec le texte brk2 dans les deux langues.
 const BREAKING = [];
 const genOf = (c) => (typeof c.wg === "number" && c.wg > 0 && c.wg < 1000 ? Math.floor(c.wg) : null);
@@ -3546,7 +3553,7 @@ async function inPubs(o) {
     if (!picked.includes(c.ed)) continue;
     const entry = { n: c.n, ts: c.ts, ed: c.ed, x: c.x, added: known ? known.added : FC.now(), live: isSender ? v.live || !!(known && known.live) : false, at: isSender ? sender.at : FC.now() };
     if (!isSender) { entry.via = sender.n; vouch(entry); }
-    else if (genOf(sender)) entry.wg = genOf(sender);
+    if (genOf(c)) entry.wg = genOf(c);
     if (known) Object.assign(known, entry); else S.d.contacts.push(entry);
     n++;
   }
@@ -3899,7 +3906,7 @@ async function viewBak() {
   const kv = [[t("abVersion"), APP_VERSION + " (" + APP_BUILD + ")"], [t("abFormat"), FC.PREFIX.replace(":", "") + " / schema " + SCHEMA], [t("abStore"), t("abStoreV")],
     [t("abAlgo"), t("abAlgoV")], [t("abWords"), t("abWordsV", { n: FC.wordCount() }) + " · " + t("genLbl", { m: FC.WORDS_GEN })], [t("abNet"), t("abNetV")]];
   return h + panel(t("about"), '<dl class="kv">' + kv.map((r) => "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("") + "</dl>" +
-    '<p class="hint">' + esc(t("dlHint")) + '</p><p class="hint">' + esc(t("pwaHint")) + '</p><div class="row"><button class="btn" data-act="dlHtml">' + esc(t("dlHtml")) + "</button></div>");
+    '<p class="hint">' + esc(t("dlHint")) + '</p><p class="hint">' + esc(t("pwaHint")) + '</p><div class="row"><button class="btn" data-act="dlHtml">' + esc(t("dlHtml")) + '</button><button class="btn" data-act="checkUpdate">' + esc(t("updBtn")) + "</button></div>");
 }
 
 const VIEWS = { id: viewId, fam: viewFam, msg: viewMsg, mots: viewMots, bak: viewBak };
@@ -4231,7 +4238,29 @@ const ACT = {
   async bakImport() { const f = await pickFile("application/json,.json"); if (f) incoming(await f.text()); },
   async wipe() {
     if (!(await confirmModal(t("wipeTitle"), t("wipeBody"), t("wipe"), true))) return;
-    S.d = Object.assign(blank(), { lang: S.d.lang }); S.keys.clear(); S.pairs.clear(); S.famSecrets.clear(); S.out = null; S.read = null; S.bookOpen = true; save(); toast(t("wiped")); render();
+    S.d = Object.assign(blank(), { lang: S.d.lang }); S.keys.clear(); S.pairs.clear(); S.famSecrets.clear(); S.out = null; S.read = null; S.bookOpen = true; S.words = null; S.wordsAt = null; S.find = null; S.findQ = ""; save();
+    // aussi la copie hors ligne de la page : elle se refait d'elle-meme a la prochaine ouverture en ligne
+    try {
+      if ("serviceWorker" in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+      if (window.caches) for (const k of await caches.keys()) await caches.delete(k);
+    } catch (e) { /* file:// ou navigateur sans cache : rien a vider */ }
+    toast(t("wiped")); render();
+  },
+  /** Compare cette page a celle qui est en ligne : version, et generation des mots (changement cassant). */
+  async checkUpdate() {
+    const online = /^https?:$/.test(location.protocol), url = online ? location.href.split(/[?#]/)[0] : HOME_URL;
+    let txt;
+    try { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error("http"); txt = await r.text(); }
+    catch (e) { return toast(t("updFail"), "warn"); }
+    const v = (txt.match(/const APP_VERSION = "(\d+\.\d+\.\d+)"/) || [])[1], g = Number((txt.match(/const WORDS_GEN = (\d+);/) || [])[1]);
+    if (!v) return toast(t("updFail"), "warn");
+    const num = (s) => s.split(".").map(Number), a = num(v), b = num(APP_VERSION);
+    const newer = a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+    if (newer <= 0) return openModal({ title: t("updBtn"), html: st("good", t("updSame", { v: APP_VERSION })) });
+    const html = st("warn", t("updNew", { v, c: APP_VERSION })) + (g && g !== FC.WORDS_GEN ? st("bad", t("updGen", { g, m: FC.WORDS_GEN })) : "") +
+      (online ? "" : '<p class="mono">' + esc(HOME_URL) + "</p>");
+    const go = await openModal({ title: t("updBtn"), html, buttons: online ? [{ label: t("later") }, { label: t("updReload"), kind: "solid", act: () => true }] : undefined }).done;
+    if (go && online) location.reload();
   },
 };
 document.addEventListener("click", (e) => {
