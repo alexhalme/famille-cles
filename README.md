@@ -79,11 +79,15 @@ entre membres pour s'assurer d'avoir le même fichier.
 
 ## Versions
 
-Trois numéros distincts :
+Quatre numéros distincts :
 
 - `VERSION` : version de la page, affichée en pied de page et écrite dans les sauvegardes ;
 - `FORMAT` (`FC1`, champ `v`) : format des chaînes échangées ; une page refuse un format plus récent ;
-- `SCHEMA` : forme du `localStorage`, migrée par `migrate()` dans `src/ui.js`.
+- `SCHEMA` : forme du `localStorage`, migrée par `migrate()` dans `src/ui.js` ;
+- `WORDS_GEN` (`src/core.js`, champ `wg` des clés partagées) : génération des mots. Elle augmente
+  quand la liste ou le calcul des mots change ; chaque hausse s'accompagne d'une ligne dans
+  `BREAKING` (`src/ui.js`), affichée une fois au lancement. Deux membres à des générations
+  différentes sont signalés l'un à l'autre.
 
 Voir `CHANGELOG.md`.
 

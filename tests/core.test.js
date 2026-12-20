@@ -27,6 +27,8 @@ const rejects = async (fn, msg) => { try { await fn(); } catch (e) { assert.stri
 
   // carte publique
   const card = FC.decode(FC.encode(await FC.makeCard(alice, ka)));
+  assert.equal(card.wg, FC.WORDS_GEN);                                  // generation des mots, hors signature
+  assert.ok((await FC.verifyCard({ ...card, wg: undefined })).ok);      // une carte sans ce champ reste valide
   let v = await FC.verifyCard(card);
   assert.ok(v.ok && v.live);
   v = await FC.verifyCard(await FC.makeCard(alice, ka, FC.now() - 3600));

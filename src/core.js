@@ -7,6 +7,9 @@ const FC = (() => {
   const PREFIX = "FC1:";
   const FORMAT = 1;
   const SLOT_SECONDS = 300;
+  // Generation des mots : +1 chaque fois que la liste ou le calcul change (les mots ne correspondent
+  // plus d'une generation a l'autre) ; ajouter alors une ligne a BREAKING dans ui.js.
+  const WORDS_GEN = 1;
   const PBKDF2_ITER = 600000;
   const LIVE_WINDOW = 90; // secondes : une carte plus recente est « en direct »
   const DRAND = {
@@ -144,6 +147,7 @@ const FC = (() => {
   async function makeCard(identity, keys, at) {
     const c = { v: FORMAT, t: "pub", n: identity.n, ts: identity.ts, ed: identity.ed, x: identity.x, at: at == null ? now() : at };
     c.sig = b64u(await subtle.sign({ name: "Ed25519" }, keys.edPriv, cardInput(c)));
+    c.wg = WORDS_GEN; // hors signature : simple indication, les versions anterieures l'ignorent
     return c;
   }
   async function verifyCard(c) {
@@ -393,7 +397,7 @@ const FC = (() => {
   }
 
   return {
-    PREFIX, FORMAT, SLOT_SECONDS, LIVE_WINDOW, DRAND,
+    PREFIX, FORMAT, SLOT_SECONDS, WORDS_GEN, LIVE_WINDOW, DRAND,
     setWords: (w) => { WORDS = w; }, wordCount: () => WORDS.length,
     b64u, unb64u, now, encode, decode, supported,
     generateIdentity, lockSk, unlockSk, openKeys, fingerprint, xHint,

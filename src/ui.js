@@ -71,6 +71,11 @@ const T = {
     wipe: "Tout effacer", wipeTitle: "Effacer toutes les données ?", wipeBody: "Identités, membres et secrets disparaissent de ce navigateur. Sans export, c'est définitif.", wiped: "Tout est effacé.",
     about: "À propos", abVersion: "Version", abFormat: "Format d'échange", abStore: "Stockage", abStoreV: "localStorage de ce navigateur, pour cette adresse seulement", abAlgo: "Algorithmes",
     abAlgoV: "Ed25519 (signature) · X25519 + HKDF-SHA256 + AES-256-GCM (chiffrement) · PBKDF2-SHA256 600 000 tours (mot de passe) · HMAC-SHA256 (mots) · BLS12-381 (balise drand)", abWords: "Liste de mots",
+    genLbl: "génération {m}", genHint: "Génération des mots : {m}. Deux membres n'obtiennent les mêmes mots que s'ils sont à la même génération.", genChip: "mots : génération {g}",
+    genWarn: "{n} utilise la génération {g} des mots, cette page la génération {m} : vos mots ne correspondront pas tant que vous n'aurez pas la même version.",
+    genOff: "Mots incompatibles avec : {l}. Cette page est à la génération {m} ; ces membres doivent prendre la même version, puis repartager leur clé.",
+    brkTitle: "Changement à connaître",
+    brkHint: "Toute la famille doit prendre cette version en même temps. Les clés, les messages et les sauvegardes restent lisibles.", brkOk: "J'ai compris",
     abWordsV: "{n} mots français, sans les mots grossiers (≈ 12,9 bits par mot)", abNet: "Réseau", abNetV: "aucun appel, sauf pour obtenir la balise drand quand elle est cochée",
     noCam: "Caméra indisponible ici : collez, déposez ou choisissez un fichier.", scanTitle: "Scanner un QR", noQrInImage: "Aucun QR lisible dans cette image.",
     lang: "English",
@@ -143,6 +148,11 @@ const T = {
     wipe: "Erase everything", wipeTitle: "Erase all data?", wipeBody: "Identities, members and secrets leave this browser. Without an export, this is final.", wiped: "Everything is erased.",
     about: "About", abVersion: "Version", abFormat: "Exchange format", abStore: "Storage", abStoreV: "this browser's localStorage, for this address only", abAlgo: "Algorithms",
     abAlgoV: "Ed25519 (signature) · X25519 + HKDF-SHA256 + AES-256-GCM (encryption) · PBKDF2-SHA256 600,000 rounds (password) · HMAC-SHA256 (words) · BLS12-381 (drand beacon)", abWords: "Word list",
+    genLbl: "generation {m}", genHint: "Word generation: {m}. Two members only get the same words when they are on the same generation.", genChip: "words: generation {g}",
+    genWarn: "{n} uses word generation {g}, this page uses generation {m}: your words will not match until you both run the same version.",
+    genOff: "Words do not match with: {l}. This page is on generation {m}; these members must take the same version, then share their key again.",
+    brkTitle: "A change you need to know",
+    brkHint: "The whole family must take this version at the same time. Keys, messages and backups stay readable.", brkOk: "Understood",
     abWordsV: "{n} French words, rude words removed (≈ 12.9 bits per word)", abNet: "Network", abNetV: "no calls, except to fetch the drand beacon when it is ticked",
     noCam: "Camera unavailable here: paste, drop or choose a file.", scanTitle: "Scan a QR", noQrInImage: "No readable QR in this image.",
     lang: "Français",
@@ -150,16 +160,22 @@ const T = {
 };
 
 // ---------- etat ----------
-const STORE_KEY = "famille_cles_v1", SCHEMA = 3;
-const blank = () => ({ schema: SCHEMA, active: null, ids: [], contacts: [], fams: [], lang: null });
+const STORE_KEY = "famille_cles_v1", SCHEMA = 1;
+const blank = () => ({ schema: SCHEMA, wg: FC.WORDS_GEN, active: null, ids: [], contacts: [], fams: [], lang: null });
+/** Changements cassants, annonces une fois a qui arrive d'une generation de mots anterieure. */
+// Une ligne par generation : { gen: 2, v: "0.2.0", key: "brk2" }, avec le texte brk2 dans les deux langues.
+const BREAKING = [];
+const genOf = (c) => (typeof c.wg === "number" && c.wg > 0 && c.wg < 1000 ? Math.floor(c.wg) : null);
 function migrate(d) {
   if (!d || typeof d !== "object") return blank();
-  // schema 1 -> 2 : le secret de famille en clair est scelle par sealLegacy() des qu'une identite existe.
-  // schema 2 -> 3 : le carnet des membres en clair est scelle par save() des qu'une identite existe.
+  // Formes d'avant la 0.1.0 : un secret de famille en clair est scelle par sealLegacy(), un carnet
+  // des membres en clair par save(), des qu'une identite existe.
   const o = blank();
   for (const k of ["ids", "contacts", "fams"]) if (Array.isArray(d[k])) o[k] = d[k];
   if (d.book && typeof d.book === "object") { o.book = d.book; o.contacts = []; }
   o.active = d.active || null; o.lang = d.lang || null;
+  // generation des mots du dernier lancement ; l'avis de changement s'affiche si elle est anterieure
+  o.wg = genOf(d) || FC.WORDS_GEN;
   return o;
 }
 function loadStore() { try { return migrate(JSON.parse(localStorage.getItem(STORE_KEY))); } catch (e) { return blank(); } }
@@ -523,9 +539,12 @@ async function inPub(c) {
   html += v.live ? st("good", t("cardLive", { s: Math.max(0, v.age) })) : st("warn", t("cardStale", { d: fmt(c.at) }));
   if (known) html += st("good", t("cardKnown"));
   if (clash) html += st("bad", t("cardClash", { n: c.n }));
+  const wg = genOf(c);
+  if (wg && wg !== FC.WORDS_GEN) html += st("bad", t("genWarn", { n: c.n, g: wg, m: FC.WORDS_GEN }));
   const ok = await openModal({ title: t("cardTitle"), html, buttons: [{ label: t("refuse") }, { label: known ? t("update") : t("accept"), kind: "solid", act: () => true }] }).done;
   if (!ok) return;
   const entry = { n: c.n, ts: c.ts, ed: c.ed, x: c.x, added: known ? known.added : FC.now(), live: v.live || !!(known && known.live), at: c.at };
+  if (wg) entry.wg = wg;
   if (known && v.live) delete known.via; // vue en personne : elle n'est plus « via » quelqu'un
   if (known) Object.assign(known, entry); else S.d.contacts.push(entry);
   save(); S.tab = "fam"; toast(t("contactSaved"));
@@ -547,7 +566,9 @@ async function inPubs(o) {
     rows += '<tr><td><label class="check"><input type="checkbox" data-take="' + esc(c.ed) + '"' + (known || clash ? "" : " checked") + (known && !isSender ? " disabled" : "") + "><b>" + esc(c.n) + "</b></label>" +
       '<div class="mono">' + esc((await fpOf(c)).hex) + (isSender ? " · " + esc(t("lotSender")) : "") + '</div></td><td class="act"><span class="chip">' + esc(tag) + "</span></td></tr>";
   }
+  const sg = genOf(sender);
   const html = (v.live ? st("good", t("cardLive", { s: Math.max(0, v.age) })) : st("warn", t("cardStale", { d: fmt(sender.at) }))) +
+    (sg && sg !== FC.WORDS_GEN ? st("bad", t("genWarn", { n: sender.n, g: sg, m: FC.WORDS_GEN })) : "") +
     '<p class="hint">' + esc(t("lotHint", { n: sender.n })) + "</p><table><tbody>" + rows + '</tbody></table><div class="row" style="margin-top:12px"><button class="btn btn--sm" id="takeAll">' +
     esc(t("all")) + '</button><button class="btn btn--sm" id="takeNone">' + esc(t("noneBtn")) + "</button></div>";
   const picked = await openModal({
@@ -568,6 +589,7 @@ async function inPubs(o) {
     if (!picked.includes(c.ed)) continue;
     const entry = { n: c.n, ts: c.ts, ed: c.ed, x: c.x, added: known ? known.added : FC.now(), live: isSender ? v.live || !!(known && known.live) : false, at: isSender ? sender.at : FC.now() };
     if (!isSender) { entry.via = sender.n; vouch(entry); }
+    else if (genOf(sender)) entry.wg = genOf(sender);
     if (known) Object.assign(known, entry); else S.d.contacts.push(entry);
     n++;
   }
@@ -722,7 +744,8 @@ async function viewFam() {
   for (const c of S.d.contacts) rows += "<tr><td><b>" + esc(c.n) + '</b><div class="mono">' + esc((await fpOf(c)).hex) + "</div>" + (c.email ? '<div class="mono">' + esc(c.email) + "</div>" : "") + "</td><td>" +
     (c.rev ? '<span class="chip chip--bad">' + esc(t("revoked")) + "</span> " : "") +
     '<span class="chip">' + esc(c.live ? t("seenLive") : c.via ? t("via", { n: c.via }) : t("seenLater")) + "</span>" +
-    (c.conf && c.conf.length > 1 ? ' <span class="chip">' + esc(t("confBy", { c: c.conf.length })) + "</span>" : "") + '</td><td class="act"><div class="row row--end"><button class="btn btn--sm" data-act="setEmail" data-ed="' + esc(c.ed) + '">' + esc(t("email")) + '</button><button class="btn btn--sm btn--danger" data-act="delContact" data-ed="' + esc(c.ed) + '">' + esc(t("remove")) + "</button></div></td></tr>";
+    (c.conf && c.conf.length > 1 ? ' <span class="chip">' + esc(t("confBy", { c: c.conf.length })) + "</span>" : "") +
+    (c.wg && c.wg !== FC.WORDS_GEN ? ' <span class="chip chip--bad">' + esc(t("genChip", { g: c.wg })) + "</span>" : "") + '</td><td class="act"><div class="row row--end"><button class="btn btn--sm" data-act="setEmail" data-ed="' + esc(c.ed) + '">' + esc(t("email")) + '</button><button class="btn btn--sm btn--danger" data-act="delContact" data-ed="' + esc(c.ed) + '">' + esc(t("remove")) + "</button></div></td></tr>";
   const chalBtn = '<div class="row" style="margin-top:14px"><button class="btn" data-act="chalStart">' + esc(t("chal")) + "</button></div>";
   let h = !S.bookOpen ? panel(t("contacts"), bookShut()) : panel(t("contacts"), (rows ? "<table><thead><tr><th>" + esc(t("name")) + "</th><th>" + esc(t("seen")) + "</th><th></th></tr></thead><tbody>" + rows + "</tbody></table>"
     : '<p class="empty">' + esc(t("noContacts")) + "</p>") + chalBtn, S.d.contacts.length);
@@ -880,7 +903,9 @@ async function viewMots() {
     '<span><span class="lbl">' + esc(t("changesIn")) + '</span> <b id="slotLeft"></b></span></div><div class="meter"><i id="slotBar"></i></div></div></section>';
   if (w.locked && me) h += panel(t("unlock"), '<p class="empty">' + esc(t("wordsLocked")) + '</p><div class="row" style="margin-top:10px"><button class="btn btn--solid" data-act="unlockPairs">' + esc(t("unlock")) + "</button></div>");
   if (!S.d.fams.length) h += panel(t("famWord"), '<p class="empty">' + esc(t("noFamWords")) + "</p>");
-  h += wordsHTML(w, true) + '<p class="hint">' + esc(t("wordsHint")) + '</p><p class="hint">' + esc(t("duressHint")) + "</p>";
+  const off = S.bookOpen ? S.d.contacts.filter((c) => c.wg && c.wg !== FC.WORDS_GEN && !c.rev) : [];
+  if (off.length) h += st("bad", t("genOff", { l: off.map((c) => c.n + " (" + c.wg + ")").join(", "), m: FC.WORDS_GEN }));
+  h += wordsHTML(w, true) + '<p class="hint">' + esc(t("wordsHint")) + '</p><p class="hint">' + esc(t("duressHint")) + '</p><p class="hint">' + esc(t("genHint", { m: FC.WORDS_GEN })) + "</p>";
   // Mots d'une autre date : pour valider apres coup un mot entendu. Replie par defaut.
   const wa = S.wordsAt, fd = S.find;
   const spans = [["d1", "± 1 " + t("day")], ["d7", "± 7 " + t("days")], ["d30", "± 30 " + t("days")], ["n5", "5 " + t("occ")], ["n20", "20 " + t("occ")], ["n50", "50 " + t("occ")]];
@@ -915,7 +940,7 @@ async function viewBak() {
     S.d.ids.length + " · " + (S.bookOpen ? S.d.contacts.length : "…") + " · " + S.d.fams.length);
   h += panel(t("sheet"), '<p class="hint">' + esc(t("sheetHint")) + '</p><div class="row"><button class="btn" data-act="sheet">' + esc(t("sheetBtn")) + "</button></div>");
   const kv = [[t("abVersion"), APP_VERSION + " (" + APP_BUILD + ")"], [t("abFormat"), FC.PREFIX.replace(":", "") + " / schema " + SCHEMA], [t("abStore"), t("abStoreV")],
-    [t("abAlgo"), t("abAlgoV")], [t("abWords"), t("abWordsV", { n: FC.wordCount() })], [t("abNet"), t("abNetV")]];
+    [t("abAlgo"), t("abAlgoV")], [t("abWords"), t("abWordsV", { n: FC.wordCount() }) + " · " + t("genLbl", { m: FC.WORDS_GEN })], [t("abNet"), t("abNetV")]];
   return h + panel(t("about"), '<dl class="kv">' + kv.map((r) => "<dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd>").join("") + "</dl>" +
     '<p class="hint">' + esc(t("dlHint")) + '</p><p class="hint">' + esc(t("pwaHint")) + '</p><div class="row"><button class="btn" data-act="dlHtml">' + esc(t("dlHtml")) + "</button></div>");
 }
@@ -1263,6 +1288,14 @@ document.addEventListener("click", (e) => {
   if (S.supported) await sealLegacy();
   save();
   await render();
+  // Arrivee d'une generation de mots anterieure : l'annoncer une fois, puis noter la generation courante.
+  if (S.d.wg !== FC.WORDS_GEN) {
+    const news = BREAKING.filter((b) => b.gen > S.d.wg);
+    const done = () => { S.d.wg = FC.WORDS_GEN; save(); };
+    if (S.d.ids.length && news.length) openModal({ title: t("brkTitle"), html: news.map((b) => "<p><b>" + esc(b.v) + "</b> — " + esc(t(b.key)) + "</p>").join("") + '<p class="hint">' + esc(t("brkHint")) + "</p>",
+      buttons: [{ label: t("brkOk"), kind: "solid", act: () => true }] }).done.then((ok) => { if (ok) done(); });
+    else done();
+  }
   // Collage n'importe ou dans la page (hors champ de saisie) : image d'un QR ou texte.
   document.addEventListener("paste", async (e) => {
     // le champ de la fenetre d'import compte comme « hors champ » : y coller importe tout de suite
